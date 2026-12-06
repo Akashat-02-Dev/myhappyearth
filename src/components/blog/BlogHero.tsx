@@ -1,32 +1,34 @@
-import React from 'react';
-import Image from 'next/image';
+// src/components/blog/BlogHero.tsx
+import React from "react";
+import Image from "next/image";
 
 export default function BlogHero() {
   return (
-    <div className="relative w-full h-[75vh] min-h-[950px] lg:h-[75vh] flex flex-col items-center justify-center overflow-hidden">
-      
-      {/* Background Image */}
+    <section className="relative w-full h-[52vh] min-h-[440px] max-h-[560px] flex flex-col items-center justify-center overflow-hidden bg-[#1C3A2F]">
       <Image
-        src="/images/blog/blog-hero.jpeg" // Place your downloaded image in public/images/blog/
-        alt="Woman writing sustainably at a desk"
+        src="/images/blog/blog-hero.jpeg"
+        alt="Sustainable Australian home and living guides"
         fill
         className="object-cover object-center"
         priority
       />
-      
-      {/* Dark Overlay for Text Legibility */}
-      <div className="absolute inset-0 bg-black/40 bg-gradient-to-b from-black/60 via-black/20 to-black/50"></div>
-      
-      {/* Text Content */}
-      <div className="relative z-10 text-center px-6 max-w-4xl mx-auto flex flex-col gap-6 pt-16">
-        <h1 className="text-5xl md:text-6xl lg:text-8xl font-serif italic text-white drop-shadow-xl leading-tight tracking-wide">
-          Stories That Inspire<br className="hidden md:block" /> Change
+
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1C3A2F]/70 via-[#1C3A2F]/45 to-[#1C3A2F]/75" />
+
+      <div className="relative z-10 text-center px-6 max-w-4xl mx-auto flex flex-col gap-4 pt-24">
+        <span className="inline-block mx-auto px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-[#E4EFE9] text-xs font-bold uppercase tracking-widest">
+          My Happy Earth Journal
+        </span>
+        <h1 className="text-4xl md:text-6xl font-extrabold text-[#F9F8F4] drop-shadow-lg leading-tight">
+          Guides &amp; Stories for{" "}
+          <span className="font-serif italic font-normal text-[#E4EFE9]">
+            Circular Living
+          </span>
         </h1>
-        <p className="text-lg md:text-xl lg:text-2xl text-white/95 drop-shadow-md font-medium tracking-wide">
-          Insights, tips and stories about living sustainably in Australia
+        <p className="text-base md:text-lg text-[#F9F8F4]/90 max-w-2xl mx-auto">
+          Evidence-backed composting guides, kitchen swap tips, and Australian sustainability insights.
         </p>
       </div>
-
-    </div>
+    </section>
   );
 }

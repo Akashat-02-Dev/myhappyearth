@@ -2,7 +2,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { LogOut, Package, Settings, FileText, Truck } from "lucide-react";
+import Link from "next/link";
+import { LogOut, Package, Settings, FileText, Truck, ExternalLink } from "lucide-react";
 import ProductsTab from "./ProductsTab";
 import SettingsTab from "./SettingsTab";
 import BlogTab from "./BlogTab";
@@ -26,12 +27,20 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
               Manage Australian fulfillment, Sydney/Brisbane inventory, bundles, reviews &amp; content.
             </p>
           </div>
-          <button
-            onClick={onLogout}
-            className="flex items-center gap-2 bg-white border border-[#1C3A2F]/15 text-[#1C3A2F] px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-[#E4EFE9] transition shadow-xs cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" /> Logout
-          </button>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/products/shop?path=personal"
+              className="flex items-center gap-1.5 bg-[#E4EFE9] text-[#1C3A2F] px-4 py-2.5 rounded-full font-semibold text-sm hover:bg-[#1C3A2F] hover:text-white transition"
+            >
+              <ExternalLink className="w-4 h-4" /> Storefront
+            </Link>
+            <button
+              onClick={onLogout}
+              className="flex items-center gap-2 bg-white border border-[#1C3A2F]/15 text-[#1C3A2F] px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-[#E4EFE9] transition shadow-xs cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" /> Logout
+            </button>
+          </div>
         </div>
 
         {/* Tab Navigation */}

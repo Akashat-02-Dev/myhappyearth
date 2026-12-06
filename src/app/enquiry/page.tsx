@@ -43,9 +43,7 @@ export default function EnquiryPage() {
       <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-b from-earth-green/10 to-transparent pointer-events-none"></div>
       <div className="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-earth-leaf/5 blur-[120px] pointer-events-none"></div>
 
-      <div className="absolute top-0 w-full z-50">
-        <Navbar invert={true} /> 
-      </div>
+      <Navbar invert={true} permanentInvert={true} />
 
       <div className="flex-grow flex flex-col">
         {/* Suspense is required because EnquiryForm uses useSearchParams */}

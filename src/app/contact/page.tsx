@@ -1,8 +1,9 @@
 // src/app/contact/page.tsx
 "use client";
 
-import React, { Suspense } from 'react';
-import Image from 'next/image';
+import React, { Suspense } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from 'next/navigation';
 
 // Global Components
@@ -36,30 +37,24 @@ const ContactContent = () => {
 
   return (
     <>
-      <div className="absolute top-0 w-full z-50">
-        {/* Pass isLockedDark dynamically based on the FAQ view.
-            Pass your original invert logic for the standard form view. */}
-        <Navbar invert={!isFAQView} isLockedDark={isFAQView} />
-      </div>
+      <Navbar invert={isFAQView} permanentInvert={isFAQView} />
 
       {/* 1. IF THE USER CLICKED "FAQs" IN NAVBAR/FOOTER */}
       {isFAQView ? (
-        <div className="w-full flex-grow pt-40 pb-12 bg-earth-light flex flex-col items-center">
-          
-          {/* A sleek toggle to let users easily switch back to the contact form */}
-          <div className="max-w-md w-full mx-auto flex bg-earth-forest/10 rounded-full p-1 mb-8">
-            <a 
-              href="/contact?view=form" 
-              className="flex-1 text-center py-2.5 rounded-full font-semibold text-sm transition-all text-earth-deep hover:bg-white/50"
+        <div className="w-full flex-grow pt-36 pb-12 bg-[#F9F8F4] flex flex-col items-center">
+          <div className="max-w-md w-full mx-auto flex bg-[#E4EFE9] rounded-full p-1 mb-6">
+            <Link
+              href="/contact?view=form"
+              className="flex-1 text-center py-2.5 rounded-full font-bold text-sm transition-all text-[#1C3A2F] hover:bg-white/60"
             >
               Contact Form
-            </a>
-            <a 
-              href="/contact?view=faq" 
-              className="flex-1 text-center py-2.5 rounded-full font-semibold text-sm transition-all text-earth-deep bg-white shadow-sm"
+            </Link>
+            <Link
+              href="/contact?view=faq"
+              className="flex-1 text-center py-2.5 rounded-full font-bold text-sm transition-all text-[#1C3A2F] bg-white shadow-xs"
             >
               FAQs
-            </a>
+            </Link>
           </div>
 
           <ContactFAQSection />

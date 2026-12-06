@@ -33,9 +33,7 @@ export default function OurImpactPage() {
   return (
     <main className="relative w-full bg-earth-deep">
       
-      <div className="absolute top-0 w-full z-50">
-        <Navbar invert={true} />
-      </div>
+      <Navbar invert={true} permanentInvert={true} />
       
       <HeroSection onOpenStory={scrollToStory} />
       

@@ -1,201 +1,170 @@
+// src/components/Footer.tsx
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from 'next/link';
-import { 
-  ArrowRight, 
-  Mail, 
-  Phone, 
-  MapPin 
-} from 'lucide-react';
+import Link from "next/link";
+import { ArrowRight, Mail, Phone, MapPin, ShieldCheck, CheckCircle2 } from "lucide-react";
 
-// 2. DYNAMIC ROUTING HELPER
-const getHrefForLink = (linkName: string) => {
-  switch (linkName) {
-    case 'Join The Movement':
-    case 'Take Action':
-      return '/contact'; 
-    case 'Enquiry':
-      return '/enquiry';
-    case 'FAQs':
-      return '/contact#faq';
-    case 'How To Order':
-      return '/contact#how-to-order';
-    case 'Impact Stories':
-      return '/impact'; 
-    case 'Our Mission':
-      return '/our-impact'; 
-    case 'Privacy Policy':
-    case 'Terms & Conditions':
-      return '/legal';
-    default:
-      return `/${linkName.toLowerCase().replace(/ & /g, '-and-').replace(/ /g, '-')}`;
-  }
-};
+interface FooterLinkItem {
+  label: string;
+  href: string;
+}
 
-// 3. ENHANCED LINK COLUMN (Dynamic category filtering & animated underlines)
-function FooterLinkColumn({ 
-  title, 
-  links, 
-  isShopCategory = false 
-}: { 
-  title: string; 
-  links: string[]; 
-  isShopCategory?: boolean 
+const SHOP_LINKS: FooterLinkItem[] = [
+  { label: "Shop All Swaps", href: "/products/shop?path=personal" },
+  { label: "Build a Swap Kit (-25%)", href: "/products/bundle" },
+  { label: "Everyday Earth (Home)", href: "/products/personal" },
+  { label: "Earth at Scale (B2B)", href: "/products/commercial" },
+];
+
+const EXPLORE_LINKS: FooterLinkItem[] = [
+  { label: "Eco-Proof & Methodology", href: "/our-impact" },
+  { label: "Journal & Guides", href: "/impact" },
+  { label: "My Subscriptions & Orders", href: "/account" },
+  { label: "Wholesale Enquiry", href: "/enquiry?type=wholesale" },
+];
+
+const SUPPORT_LINKS: FooterLinkItem[] = [
+  { label: "FAQs", href: "/contact?view=faq" },
+  { label: "Contact Us", href: "/contact" },
+  { label: "30-Day Free Returns", href: "/legal" },
+  { label: "Privacy & Terms", href: "/legal" },
+];
+
+function FooterLinkColumn({
+  title,
+  links,
+}: {
+  title: string;
+  links: FooterLinkItem[];
 }) {
   return (
-    <div className="flex flex-col gap-6">
-      <h4 className="text-sm font-bold uppercase tracking-widest text-[#FAF3DD]">
+    <div className="flex flex-col gap-5">
+      <h4 className="text-xs font-bold uppercase tracking-widest text-[#E4EFE9]">
         {title}
       </h4>
-      <div className="flex flex-col gap-3.5">
-        {links.map((link, index) => {
-          const targetHref = isShopCategory 
-            ? (link === 'Everyday Earth'
-                ? '/products/personal'
-                : link === 'Earth At Scale'
-                  ? '/products/commercial'
-                  : link === 'All Products'
-                    ? '/products/shop'
-                    : `/products/shop?category=${encodeURIComponent(link)}`)
-            : getHrefForLink(link);
-
-          return (
-            <Link 
-              key={index} 
-              href={targetHref} 
-              className="group relative text-[#FAF3DD]/70 hover:text-[#FAF3DD] text-sm transition-colors duration-300 w-fit flex items-center gap-2"
-            >
-              <span className="relative overflow-hidden py-0.5">
-                {link}
-                <span className="absolute left-0 bottom-0 w-full h-[1px] bg-[#A3B18A] -translate-x-[105%] group-hover:translate-x-0 transition-transform duration-500 ease-out" />
-              </span>
-            </Link>
-          )
-        })}
+      <div className="flex flex-col gap-3">
+        {links.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className="group relative text-[#F9F8F4]/75 hover:text-[#F9F8F4] text-sm transition-colors duration-200 w-fit"
+          >
+            <span className="relative py-0.5">
+              {item.label}
+              <span className="block h-[1px] w-0 group-hover:w-full bg-[#C85A32] transition-all duration-300" />
+            </span>
+          </Link>
+        ))}
       </div>
     </div>
   );
 }
 
-// 4. SOCIAL MEDIA ICONS
-function SocialMedia() {
-  // Added backdrop-blur-md for a frosted glass effect on the icon backgrounds
-  const iconWrapperClasses = "flex items-center justify-center w-10 h-10 rounded-full bg-[#FAF3DD]/5 backdrop-blur-md border border-[#FAF3DD]/10 text-[#FAF3DD] hover:bg-[#A3B18A] hover:border-[#A3B18A] hover:text-[#344E41] hover:-translate-y-1 hover:shadow-[0_4px_20px_rgba(163,177,138,0.4)] transition-all duration-300 ease-out";
-  
-  return (
-    <div className="flex items-center gap-3 mt-2">
-      <a href="#" className={iconWrapperClasses} aria-label="Facebook" target="_blank" rel="noopener noreferrer">
-        <svg className="w-4 h-4" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.919-.058-1.265-.069-1.644-.069-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" fill="currentColor"/></svg>
-      </a>
-      
-      <a href="#" className={iconWrapperClasses} aria-label="Instagram" target="_blank" rel="noopener noreferrer">
-        <svg className="w-4 h-4" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.323-1.325z" fill="currentColor"/></svg>
-      </a>
-      
-      <a href="#" className={iconWrapperClasses} aria-label="Twitter" target="_blank" rel="noopener noreferrer">
-        <svg className="w-4 h-4" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.008 5.378H5.078z" fill="currentColor"/></svg>
-      </a>
-
-      <a href="#" className={iconWrapperClasses} aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
-        <svg className="w-4 h-4" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill="currentColor"/></svg>
-      </a>
-    </div>
-  );
-}
-
-// 5. MAIN FOOTER COMPONENT
 export default function Footer() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
-  const shopLinks = [
-    "Everyday Earth",
-    "Earth At Scale"
-  ];
-  
-  const companyLinks = ["Our Mission", "Take Action", "Impact Stories", "Join The Movement"];
-  const supportLinks = ["FAQs", "How To Order", "Privacy Policy", "Terms & Conditions"];
-  
-  return (
-    <footer className="w-full bg-[#1C3A2F] text-[#F9F8F4] pt-20 pb-8 px-6 md:px-12 lg:px-24 font-sans border-t border-white/10 relative overflow-hidden">
-      
-      {/* Background Decorative Glow */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#A3B18A]/5 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="max-w-[1400px] mx-auto relative z-10">
-        
-        {/* Middle: Main Footer Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-20">
-          
-          {/* Brand & Contact (Spans 4 columns) */}
-          <div className="lg:col-span-4 flex flex-col gap-8">
+  return (
+    <footer className="w-full bg-[#1C3A2F] text-[#F9F8F4] pt-16 pb-8 px-6 md:px-12 lg:px-20 font-sans border-t border-white/10 relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-[460px] h-[460px] bg-[#E4EFE9]/5 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 mb-14">
+          {/* Brand & Australian Warehouses */}
+          <div className="lg:col-span-4 flex flex-col gap-6">
             <div>
-              <Link href="/" className="flex items-center text-[#FAF3DD] font-extrabold text-2xl group cursor-pointer mb-6 w-fit hover:scale-[1.02] transition-transform duration-300 ease-out">
+              <Link
+                href="/"
+                className="flex items-center text-[#F9F8F4] font-extrabold text-xl group w-fit mb-4"
+              >
                 <Image
                   src="/logo.png"
                   alt="My Happy Earth Logo"
-                  width={400} 
-                  height={100} 
-                  quality={100}
-                  priority 
-                  className="w-auto h-16 md:h-20 object-contain drop-shadow-md" 
-                /> 
-                <span className="font-serif ml-4 text-2xl md:text-[1.75rem] font-bold tracking-wide uppercase leading-none">
+                  width={160}
+                  height={48}
+                  className="w-auto h-12 object-contain"
+                />
+                <span className="font-serif italic ml-3 text-2xl tracking-wide">
                   my happy earth
                 </span>
               </Link>
-              
-              <p className="font-sans text-[#FAF3DD]/80 font-medium text-sm md:text-[15px] leading-relaxed max-w-sm">
-                Curating sustainable, eco-friendly products that are kind to you and gentle on the planet. Small changes, massive impact.
+
+              <p className="text-[#F9F8F4]/75 text-sm leading-relaxed max-w-sm">
+                Botanical, plastic-free household swaps designed for Australian homes. Dispatched same-day from Sydney NSW &amp; Brisbane QLD.
               </p>
             </div>
 
-            {/* Detailed Contact Info */}
-            <div className="flex flex-col gap-4 text-sm text-[#FAF3DD]/70">
-              <div className="flex items-start gap-3 group">
-                <MapPin className="w-5 h-5 text-[#A3B18A] shrink-0 mt-0.5" />
-                <span className="group-hover:text-[#FAF3DD] transition-colors leading-relaxed">
-                  Sydney: Thornleigh NSW 2120<br/>
-                  Brisbane: Holmview QLD 4207
+            <div className="flex flex-col gap-3 text-sm text-[#F9F8F4]/80">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-[#E4EFE9] shrink-0 mt-1" />
+                <span className="leading-relaxed text-xs sm:text-sm">
+                  Sydney Hub: Thornleigh NSW 2120
+                  <br />
+                  Brisbane Hub: Holmview QLD 4207
                 </span>
               </div>
-              <a href="mailto:hello@myhappyearth.com.au" className="flex items-center gap-3 group w-fit">
-                <Mail className="w-5 h-5 text-[#A3B18A] shrink-0" />
-                <span className="group-hover:text-[#FAF3DD] transition-colors">hello@myhappyearth.com.au</span>
+              <a
+                href="mailto:hello@myhappyearth.com.au"
+                className="flex items-center gap-2.5 hover:text-[#E4EFE9] transition-colors w-fit text-xs sm:text-sm"
+              >
+                <Mail className="w-4 h-4 text-[#E4EFE9] shrink-0" />
+                <span>hello@myhappyearth.com.au</span>
               </a>
-              <a href="tel:+61469746076" className="flex items-center gap-3 group w-fit">
-                <Phone className="w-5 h-5 text-[#A3B18A] shrink-0" />
-                <span className="group-hover:text-[#FAF3DD] transition-colors">+61 (0)469 746 076</span>
+              <a
+                href="tel:+61469746076"
+                className="flex items-center gap-2.5 hover:text-[#E4EFE9] transition-colors w-fit text-xs sm:text-sm tabular-nums"
+              >
+                <Phone className="w-4 h-4 text-[#E4EFE9] shrink-0" />
+                <span>+61 (0)469 746 076</span>
               </a>
             </div>
 
-            <SocialMedia />
-          </div>
-          
-          {/* Link Columns (Span 2 columns each) */}
-          <div className="lg:col-span-2 lg:ml-8 mt-2 lg:mt-0">
-            <FooterLinkColumn title="Shop" links={shopLinks} isShopCategory={true} />
-          </div>
-          
-          <div className="lg:col-span-2 mt-2 lg:mt-0">
-            <FooterLinkColumn title="About Us" links={companyLinks} />
-            <div className="mt-12">
-              <FooterLinkColumn title="Support" links={supportLinks} />
+            <div className="flex items-center gap-3 pt-1">
+              <a
+                href="https://www.linkedin.com/company/greenwave-enterprises/posts/?feedView=all"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-[#C85A32] text-xs font-semibold transition-colors"
+              >
+                LinkedIn
+              </a>
+              <Link
+                href="/enquiry?type=wholesale"
+                className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-[#C85A32] text-xs font-semibold transition-colors"
+              >
+                B2B Partner Portal
+              </Link>
             </div>
           </div>
 
-          {/* Newsletter Column (Spans 4 columns) */}
-          <div className="lg:col-span-4 flex flex-col gap-6 lg:pl-8 mt-4 lg:mt-0">
-            <h4 className="text-sm font-bold uppercase tracking-widest text-[#FAF3DD]">
-              Stay Connected
+          {/* Shop Column */}
+          <div className="lg:col-span-2">
+            <FooterLinkColumn title="Shop" links={SHOP_LINKS} />
+          </div>
+
+          {/* Explore Column */}
+          <div className="lg:col-span-2">
+            <FooterLinkColumn title="Explore" links={EXPLORE_LINKS} />
+          </div>
+
+          {/* Support Column */}
+          <div className="lg:col-span-2">
+            <FooterLinkColumn title="Support" links={SUPPORT_LINKS} />
+          </div>
+
+          {/* Newsletter Column */}
+          <div className="lg:col-span-2 flex flex-col gap-4">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#E4EFE9]">
+              Join Aussie Swappers
             </h4>
-            <p className="text-[#FAF3DD]/75 text-sm leading-relaxed">
-              Join 3,500+ Australian households. Get exclusive bundle drops, seasonal swaps, and AS 5810 composting tips.
+            <p className="text-[#F9F8F4]/75 text-xs leading-relaxed">
+              Get seasonal swap guides, AS 5810 tips, and 10% off your first bundle.
             </p>
-            
+
             <form
-              className="relative flex flex-col gap-3 group mt-2"
+              className="flex flex-col gap-2.5"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!newsletterEmail.trim()) return;
@@ -204,58 +173,68 @@ export default function Footer() {
               }}
             >
               <div className="relative">
-                <input 
-                  type="email" 
-                  placeholder="Enter your email address" 
+                <input
+                  type="email"
+                  placeholder="Email address"
                   required
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   suppressHydrationWarning={true}
-                  className="w-full bg-[#FAF3DD]/5 backdrop-blur-md border border-[#FAF3DD]/10 px-5 py-4 pr-16 rounded-2xl text-sm text-[#FAF3DD] placeholder:text-[#FAF3DD]/40 focus:border-[#A3B18A] focus:ring-2 focus:ring-[#A3B18A]/20 focus:bg-[#FAF3DD]/10 outline-none transition-all duration-300 shadow-inner"
+                  className="w-full bg-white/10 border border-white/15 px-4 py-3 pr-12 rounded-2xl text-xs text-[#F9F8F4] placeholder:text-[#F9F8F4]/45 focus:border-[#E4EFE9] outline-none"
                 />
-                <button 
+                <button
                   type="submit"
-                  className="absolute right-2 top-2 bottom-2 aspect-square bg-[#C85A32] text-white rounded-xl flex items-center justify-center hover:bg-[#B04A25] transition-all duration-300 ease-out cursor-pointer"
-                  aria-label="Subscribe"
+                  className="absolute right-1.5 top-1.5 bottom-1.5 aspect-square bg-[#C85A32] hover:bg-[#B04A25] text-white rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Subscribe to newsletter"
                 >
-                  <ArrowRight className="w-5 h-5 font-bold" />
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
               {newsletterSubscribed && (
-                <p className="text-xs font-semibold text-[#E4EFE9] px-2">
-                  Thanks for subscribing! Check your inbox for your welcome swap guide.
+                <p className="text-[11px] font-semibold text-[#E4EFE9] flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  Subscribed! Welcome to My Happy Earth.
                 </p>
               )}
-              <p className="text-[11px] text-[#FAF3DD]/50 px-2">
-                By subscribing, you agree to our <Link href="/legal" className="underline hover:text-[#FAF3DD] transition-colors">Privacy Policy</Link>.
-              </p>
             </form>
           </div>
-
         </div>
 
-        {/* Divider */}
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-[#FAF3DD]/15 to-transparent mb-8"></div>
-
-        {/* Bottom Bar - Fixed Flexbox for responsiveness */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-xs text-[#FAF3DD]/60 w-full">
-          
-          {/* Left Side: Brand & Region */}
-          <div className="flex items-center gap-2 text-center md:text-left">
-            <span>© {new Date().getFullYear()} My Happy Earth. All rights reserved.</span>
+        {/* Australian Trust & Payment Strip */}
+        <div className="py-4 px-5 rounded-2xl bg-white/5 border border-white/10 mb-8 flex flex-wrap items-center justify-between gap-3 text-xs text-[#E4EFE9]">
+          <span className="inline-flex items-center gap-2 font-semibold">
+            <ShieldCheck className="w-4 h-4" />
+            GST-Inclusive AUD Pricing • 30-Day Love-It Free Australian Returns
+          </span>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+            <span className="px-2.5 py-1 rounded-full bg-white/10">AusPost Carbon-Neutral</span>
+            <span className="px-2.5 py-1 rounded-full bg-[#B2FCE4] text-[#1C3A2F]">Afterpay</span>
+            <span className="px-2.5 py-1 rounded-full bg-white/10">Apple Pay</span>
+            <span className="px-2.5 py-1 rounded-full bg-white/10">Google Pay</span>
+            <span className="px-2.5 py-1 rounded-full bg-white/10">Zip</span>
           </div>
-          
-          {/* Right Side: Legal Links */}
-          <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 font-medium">
-            <Link href="/legal" className="hover:text-[#FAF3DD] transition-colors">Privacy Policy</Link>
-            <div className="w-1 h-1 rounded-full bg-[#FAF3DD]/30 hidden sm:block"></div>
-            <Link href="/legal" className="hover:text-[#FAF3DD] transition-colors">Terms of Service</Link>
-            <div className="w-1 h-1 rounded-full bg-[#FAF3DD]/30 hidden sm:block"></div>
-            <Link href="/contact" className="hover:text-[#FAF3DD] transition-colors">Contact</Link>
-          </div>
-          
         </div>
 
+        {/* Bottom Copyright Bar */}
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#F9F8F4]/60">
+          <span>
+            © {new Date().getFullYear()} My Happy Earth Australia. All rights reserved.
+          </span>
+          <div className="flex flex-wrap items-center gap-5 font-medium">
+            <Link href="/legal" className="hover:text-[#F9F8F4] transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/legal" className="hover:text-[#F9F8F4] transition-colors">
+              Terms &amp; ACL
+            </Link>
+            <Link href="/contact" className="hover:text-[#F9F8F4] transition-colors">
+              Contact
+            </Link>
+            <Link href="/admin" className="hover:text-[#F9F8F4] transition-colors">
+              Admin
+            </Link>
+          </div>
+        </div>
       </div>
     </footer>
   );

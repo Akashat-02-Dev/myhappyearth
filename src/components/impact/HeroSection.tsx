@@ -18,7 +18,7 @@ export default function HeroSection({ onOpenStory }: HeroSectionProps) {
           priority
         />
       </div>
-      <div className="w-full md:w-1/2 min-h-[50vh] md:h-screen px-8 py-16 md:px-12 lg:px-24 flex flex-col items-start justify-center text-left bg-earth-light">
+      <div className="w-full md:w-1/2 min-h-[50vh] md:h-screen px-8 pt-28 pb-16 md:py-16 md:px-12 lg:px-24 flex flex-col items-start justify-center text-left bg-[#F9F8F4]">
         <div className="max-w-[520px]">
           <h1 className="font-sans font-extrabold text-4xl md:text-5xl lg:text-6xl text-earth-deep leading-tight mb-6 tracking-tight">
             We're on a mission to make sustainable the default — not the exception.

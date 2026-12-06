@@ -420,21 +420,33 @@ export async function fetchBlogPosts(): Promise<BlogPostRecord[]> {
   if (isFirebaseConfigured()) {
     const legacy: LegacyBlogPost[] = await getFirebaseBlogPosts();
     if (legacy.length > 0) {
-      return legacy.map((b) => ({
+      const mapped = legacy.map((b) => ({
         id: b.id || b.slug,
         slug: b.slug,
         category: b.category,
         title: b.title,
-        heroImage: b.heroImage,
+        heroImage: sanitizeImageUrl(b.heroImage),
         authorName: b.authorName,
-        authorImage: b.authorImage,
+        authorImage: sanitizeImageUrl(b.authorImage),
         linkedinLink: b.linkedinLink,
         date: b.date,
         readTime: b.readTime,
         sections: b.sections,
       }));
+      const seenSlugs = new Set(SEED_BLOG_POSTS.map((p) => p.slug));
+      return [...SEED_BLOG_POSTS, ...mapped.filter((p) => !seenSlugs.has(p.slug))];
     }
   }
 
   return SEED_BLOG_POSTS;
+}
+
+export async function fetchBlogPostBySlug(slug: string): Promise<BlogPostRecord | null> {
+  const posts = await fetchBlogPosts();
+  return posts.find((p) => p.slug === slug || p.id === slug) || null;
+}
+
+export async function fetchRelatedBlogPosts(currentSlug: string): Promise<BlogPostRecord[]> {
+  const posts = await fetchBlogPosts();
+  return posts.filter((p) => p.slug !== currentSlug).slice(0, 3);
 }
