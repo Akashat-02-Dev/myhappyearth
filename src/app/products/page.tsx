@@ -10,13 +10,8 @@ import OurJourneySection from '@/components/products/OurJourneySection';
 
 export default function ProductsPage() {
   return (
-    <main className="relative w-full bg-[#F8FAF7] min-h-screen flex flex-col">
-      
-      {/* Navbar Integration */}
-      {/* Setting invert={false} since the hero has a dark overlay */}
-      <div className="absolute top-0 w-full z-50">
-        <Navbar invert={false} /> 
-      </div>
+    <main className="relative w-full bg-[#F9F8F4] min-h-screen flex flex-col">
+      <Navbar invert={false} />
 
       {/* Component 1: Products Hero Section */}
       <ProductsHero />

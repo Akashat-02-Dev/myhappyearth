@@ -1,35 +1,52 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Bypasses Next.js image optimization to prevent Hostinger 404s/timeouts
-async rewrites() {
+  async rewrites() {
     return [
       {
         source: '/product_images/:path*',
-        // Replace with your actual Hostinger base URL
         destination: 'https://your-hostinger-domain.com/product_images/:path*',
       },
     ];
   },
-  
-  // 2. Allow remote images from your hostinger domain
+
   images: {
+    dangerouslyAllowSVG: true,
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'your-hostinger-domain.com', // Replace with your actual Hostinger hostname
+        hostname: 'firebasestorage.googleapis.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'storage.googleapis.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'plus.unsplash.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'placehold.co',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.supabase.co',
+      },
+      {
+        protocol: 'https',
+        hostname: 'your-hostinger-domain.com',
       },
     ],
   },
   reactStrictMode: true,
-  
-  // Optional but recommended for Hostinger deployments
-  // It ensures Next.js doesn't fail if it encounters minor TS errors during the server build
+
   typescript: {
     ignoreBuildErrors: true,
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  }
 };
 
 export default nextConfig;

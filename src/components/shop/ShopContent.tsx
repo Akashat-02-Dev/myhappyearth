@@ -1,210 +1,290 @@
 // src/components/shop/ShopContent.tsx
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'next/navigation';
-import Header from '@/components/shop/Header';
-import Sidebar from '@/components/shop/Sidebar';
-import ProductCard from '@/components/shop/ProductCard';
-import { getProducts, Product } from '@/data/shopData';
-import { getShopSettings } from '@/data/settingsData';
+import React, { useState, useMemo, useEffect } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Sparkles, PackagePlus } from "lucide-react";
+import Header from "@/components/shop/Header";
+import Sidebar from "@/components/shop/Sidebar";
+import ProductCard from "@/components/shop/ProductCard";
+import type { CategoryRecord, ProductRecord } from "@/types/commerce";
+import { useCartStore } from "@/store/useCartStore";
 
-const parsePrice = (priceStr: string | number | undefined) => {
-  if (!priceStr) return 0;
-  const match = priceStr.toString().match(/[\d.]+/);
-  return match ? parseFloat(match[0]) : 0;
-};
+interface ShopContentProps {
+  initialProducts: ProductRecord[];
+  initialCategories: CategoryRecord[];
+}
 
-// --- CATEGORY REMAPPING LOGIC ---
-// Instantly maps aliases to their designated Master Category
-const getMasterCategory = (cat: string) => {
-  const compostableGroup = ['Compostable Products', 'Biodegradable Products'];
-  const ecoServeGroup = ['EcoServe', 'Natura Dine', 'Zero Waste', 'Table Products'];
-  
-  if (compostableGroup.includes(cat)) return 'Compostable Products';
-  if (ecoServeGroup.includes(cat)) return 'EcoServe';
-  return cat;
-};
-
-export interface ShopContentProps {}
-
-export default function ShopContent(props: ShopContentProps) {
+export default function ShopContent({
+  initialProducts,
+  initialCategories,
+}: ShopContentProps) {
   const searchParams = useSearchParams();
-  
-  // Read URL and immediately map it to the Master Category
-  const rawCatFromUrl = searchParams.get('category') || 'All';
-  const initialCategory = getMasterCategory(rawCatFromUrl);
+  const openQuiz = useCartStore((s) => s.openQuiz);
 
-  // --- STATE ---
-  const [products, setProducts] = useState<Product[]>([]);
-  const [dynamicCategories, setDynamicCategories] = useState<string[]>(['All']);
-  const [dynamicMaterials, setDynamicMaterials] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [sortOption, setSortOption] = useState('alphabetical');
-  const [maxPrice, setMaxPrice] = useState(200);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState(
+    searchParams.get("category") || "All"
+  );
+  const [currentPath, setCurrentPath] = useState(
+    searchParams.get("path") || "personal"
+  );
+  const [sortOption, setSortOption] = useState("best_seller");
+  const [maxPrice, setMaxPrice] = useState(120);
+  const [selectedRoom, setSelectedRoom] = useState("All");
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
+  const [selectedCerts, setSelectedCerts] = useState<string[]>([]);
 
-  // --- FETCH DATA & HANDLE URL ALIASES ---
   useEffect(() => {
-    const catFromUrl = searchParams.get('category');
-    if (catFromUrl) {
-      const masterCat = getMasterCategory(catFromUrl);
-      setSelectedCategory(masterCat);
-      
-      // OPTIONAL BUT PREMIUM: If the user clicked "Zero Waste", this silently 
-      // rewrites the browser URL to "EcoServe" so it looks totally professional!
-      if (masterCat !== catFromUrl) {
-        window.history.replaceState(null, '', `?category=${encodeURIComponent(masterCat)}`);
-      }
-    }
+    const cat = searchParams.get("category");
+    const path = searchParams.get("path");
+    if (cat) setSelectedCategory(cat);
+    if (path) setCurrentPath(path);
   }, [searchParams]);
 
-  useEffect(() => {
-    const fetchShopData = async () => {
-      setLoading(true);
-      try {
-        const [productsData, settingsData] = await Promise.all([
-          getProducts(),
-          getShopSettings()
-        ]);
-        
-        setProducts(productsData || []);
-        
-        // CLEANUP: We map all Admin categories through the Master filter and remove duplicates.
-        // This ensures "Zero Waste" and "EcoServe" don't show up as separate buttons in the header!
-        const fetchedCategories = settingsData?.categories || [];
-        const cleanCategories = Array.from(new Set(fetchedCategories.map(getMasterCategory)));
-        setDynamicCategories(['All', ...cleanCategories]); 
-        
-        setDynamicMaterials(settingsData?.materials || []);
-      } catch (error) {
-        console.error("Error fetching shop data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchShopData();
-  }, []);
+  const headerCategories = useMemo(() => {
+    const scoped = initialCategories.filter((c) =>
+      currentPath === "commercial"
+        ? c.channel === "commercial" || c.channel === "both"
+        : currentPath === "personal"
+          ? c.channel === "personal" || c.channel === "both"
+          : true
+    );
+    return ["All", ...scoped.map((c) => c.name)];
+  }, [initialCategories, currentPath]);
 
-  // --- FILTER & SORT ENGINE ---
+  const availableMaterials = useMemo(() => {
+    const set = new Set<string>();
+    initialProducts.forEach((p) => p.materials.forEach((m) => set.add(m)));
+    return Array.from(set).sort();
+  }, [initialProducts]);
+
+  const availableCerts = useMemo(() => {
+    const set = new Set<string>();
+    initialProducts.forEach((p) =>
+      p.ecoCertifications.forEach((c) => set.add(c.code))
+    );
+    return Array.from(set).sort();
+  }, [initialProducts]);
+
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    let list = initialProducts.filter((p) => {
+      if (currentPath === "commercial") {
+        return p.channel === "commercial" || p.channel === "both";
+      }
+      if (currentPath === "personal") {
+        return p.channel === "personal" || p.channel === "both";
+      }
+      return true;
+    });
 
-    // 1. Search Query Filter
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(p => 
-        (p.name && p.name.toLowerCase().includes(q)) || 
-        (p.description && p.description.toLowerCase().includes(q))
+    if (selectedCategory !== "All") {
+      list = list.filter(
+        (p) =>
+          p.categoryNames.includes(selectedCategory) ||
+          p.categorySlugs.includes(selectedCategory.toLowerCase())
       );
     }
 
-    // 2. CATEGORY GROUPING LOGIC
-    if (selectedCategory !== 'All') {
-      const compostableGroup = ['Compostable Products', 'Biodegradable Products'];
-      const ecoServeGroup = ['EcoServe', 'Natura Dine', 'Zero Waste', 'Table Products'];
-
-      result = result.filter(p => {
-        // If the UI is showing the "Compostable Products" master category,
-        // grab ANY product from the database that belongs to that group.
-        if (selectedCategory === 'Compostable Products') {
-          return compostableGroup.includes(p.category);
-        }
-        // Same logic for EcoServe
-        if (selectedCategory === 'EcoServe') {
-          return ecoServeGroup.includes(p.category);
-        }
-        // Fallback for single standard categories
-        return p.category === selectedCategory;
-      });
+    if (selectedRoom !== "All") {
+      list = list.filter((p) =>
+        p.roomTags.some((r) => r.toLowerCase() === selectedRoom.toLowerCase())
+      );
     }
 
-    // 3. Price Filter
-    result = result.filter(p => parsePrice(p.price) <= maxPrice);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.descriptionMd.toLowerCase().includes(q) ||
+          p.materials.some((m) => m.toLowerCase().includes(q))
+      );
+    }
 
-    // 4. Material Filter
+    list = list.filter((p) => p.basePriceAudCents / 100 <= maxPrice);
+
     if (selectedMaterials.length > 0) {
-      result = result.filter(p => {
-        const legacyMatch = p.material && selectedMaterials.includes(p.material);
-        const arrayMatch = p.materials && p.materials.some(m => selectedMaterials.includes(m));
-        return legacyMatch || arrayMatch;
-      });
+      list = list.filter((p) =>
+        p.materials.some((m) => selectedMaterials.includes(m))
+      );
     }
 
-    // 5. Sorting Logic
+    if (selectedCerts.length > 0) {
+      list = list.filter((p) =>
+        p.ecoCertifications.some((c) => selectedCerts.includes(c.code))
+      );
+    }
+
+    const sorted = [...list];
     switch (sortOption) {
-      case 'alphabetical':
-        result.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      case "price_low":
+        sorted.sort((a, b) => a.basePriceAudCents - b.basePriceAudCents);
         break;
-      case 'price_low': 
-        result.sort((a, b) => parsePrice(a.price) - parsePrice(b.price)); 
+      case "price_high":
+        sorted.sort((a, b) => b.basePriceAudCents - a.basePriceAudCents);
         break;
-      case 'price_high': 
-        result.sort((a, b) => parsePrice(b.price) - parsePrice(a.price)); 
+      case "alphabetical":
+        sorted.sort((a, b) => a.name.localeCompare(b.name));
         break;
-      case 'newest': 
-        result.sort((a, b) => {
-          const idA = a.id ? a.id.toString() : "";
-          const idB = b.id ? b.id.toString() : "";
-          return idB.localeCompare(idA);
-        }); 
-        break;
-      case 'best_seller':
-      default: 
-        result.sort((a, b) => (b.rating || 0) - (a.rating || 0)); 
+      case "best_seller":
+      default:
+        sorted.sort(
+          (a, b) => Number(b.isBestseller) - Number(a.isBestseller) || b.avgRating - a.avgRating
+        );
         break;
     }
 
-    return result;
-  }, [products, searchQuery, selectedCategory, sortOption, maxPrice, selectedMaterials]);
+    return sorted;
+  }, [
+    initialProducts,
+    currentPath,
+    selectedCategory,
+    selectedRoom,
+    searchQuery,
+    maxPrice,
+    selectedMaterials,
+    selectedCerts,
+    sortOption,
+  ]);
 
-  // --- RENDER ---
   return (
-    <div className="flex-grow pt-36 pb-12 px-6 md:px-12 lg:px-24 flex flex-col gap-10 max-w-[1600px] mx-auto w-full">
-      
-      <Header 
-        searchQuery={searchQuery} setSearchQuery={setSearchQuery}
-        selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory}
-        availableCategories={dynamicCategories}
+    <div className="flex-grow pt-36 pb-16 px-5 md:px-10 lg:px-16 flex flex-col gap-8 max-w-7xl mx-auto w-full">
+      {/* Storefront Path & Bundle Banner */}
+      <div className="rounded-3xl bg-white border border-[#1C3A2F]/8 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs">
+        <div>
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentPath("personal");
+                setSelectedCategory("All");
+              }}
+              className={`px-3.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                currentPath !== "commercial"
+                  ? "bg-[#1C3A2F] text-white"
+                  : "bg-[#F9F8F4] text-[#1C3A2F]"
+              }`}
+            >
+              Everyday Earth (Home)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentPath("commercial");
+                setSelectedCategory("All");
+              }}
+              className={`px-3.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                currentPath === "commercial"
+                  ? "bg-[#1C3A2F] text-white"
+                  : "bg-[#F9F8F4] text-[#1C3A2F]"
+              }`}
+            >
+              Earth at Scale (Commercial)
+            </button>
+          </div>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#1C3A2F]">
+            {currentPath === "commercial"
+              ? "Commercial Zero-Waste Supply"
+              : "Australian Sustainable Essentials"}
+          </h1>
+          <p className="text-sm text-[#1C3A2F]/75 mt-1">
+            All prices in AUD inclusive of 10% GST. Same-day dispatch from Sydney NSW &amp; Brisbane QLD.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            href="/products/bundle"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#E4EFE9] hover:bg-[#1C3A2F] hover:text-white text-[#1C3A2F] text-xs md:text-sm font-bold transition-colors"
+          >
+            <PackagePlus className="w-4 h-4" />
+            Build a Swap Kit (-25%)
+          </Link>
+          <button
+            type="button"
+            onClick={openQuiz}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#C85A32] hover:bg-[#B04A25] text-white text-xs md:text-sm font-bold transition-colors cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4" />
+            60s Swap Quiz
+          </button>
+        </div>
+      </div>
+
+      <Header
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        selectedCategory={selectedCategory}
+        setSelectedCategory={setSelectedCategory}
+        availableCategories={headerCategories}
       />
 
-      <div className="w-full flex flex-col md:flex-row gap-12 mt-4">
-        
-        <div className="w-full md:w-[320px] shrink-0">
-          <Sidebar 
-            sortOption={sortOption} setSortOption={setSortOption}
-            maxPrice={maxPrice} setMaxPrice={setMaxPrice}
-            selectedMaterials={selectedMaterials} setSelectedMaterials={setSelectedMaterials}
-            availableMaterials={dynamicMaterials}
+      <div className="w-full flex flex-col lg:flex-row gap-10">
+        <div className="w-full lg:w-[290px] shrink-0">
+          <Sidebar
+            sortOption={sortOption}
+            setSortOption={setSortOption}
+            maxPrice={maxPrice}
+            setMaxPrice={setMaxPrice}
+            selectedRoom={selectedRoom}
+            setSelectedRoom={setSelectedRoom}
+            selectedMaterials={selectedMaterials}
+            setSelectedMaterials={setSelectedMaterials}
+            availableMaterials={availableMaterials}
+            selectedCerts={selectedCerts}
+            setSelectedCerts={setSelectedCerts}
+            availableCerts={availableCerts}
           />
         </div>
 
-        <div className="flex-grow flex flex-col gap-8">
-          {loading ? (
-            <div className="py-32 text-center text-[#6F9B69] text-xl font-bold animate-pulse">
-              Loading our collection...
+        <div className="flex-1 flex flex-col gap-6">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold text-[#1C3A2F]/70 tabular-nums">
+              Showing {filteredProducts.length} sustainable swaps
+            </p>
+            {(selectedMaterials.length > 0 ||
+              selectedCerts.length > 0 ||
+              selectedRoom !== "All" ||
+              selectedCategory !== "All" ||
+              searchQuery) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setSelectedRoom("All");
+                  setSelectedMaterials([]);
+                  setSelectedCerts([]);
+                  setSearchQuery("");
+                  setMaxPrice(120);
+                }}
+                className="text-xs font-bold text-[#C85A32] hover:underline cursor-pointer"
+              >
+                Reset all filters
+              </button>
+            )}
+          </div>
+
+          {filteredProducts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  currentPath={currentPath}
+                />
+              ))}
             </div>
           ) : (
-            <>
-              <p className="text-lg font-medium text-gray-500">
-                Showing {filteredProducts.length} products
+            <div className="p-12 rounded-3xl bg-white border border-[#1C3A2F]/8 text-center space-y-3">
+              <p className="font-bold text-lg text-[#1C3A2F]">
+                No swaps match these filters
               </p>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
-                {filteredProducts.length > 0 ? (
-                  filteredProducts.map((product) => (
-                    <ProductCard key={product.id || product.name} product={product} />
-                  ))
-                ) : (
-                  <div className="col-span-full py-20 text-center text-gray-500 text-xl font-medium">
-                    No products found matching your current filters.
-                  </div>
-                )}
-              </div>
-            </>
+              <p className="text-sm text-[#1C3A2F]/70">
+                Try clearing a material filter or increasing the maximum price slider.
+              </p>
+            </div>
           )}
         </div>
       </div>

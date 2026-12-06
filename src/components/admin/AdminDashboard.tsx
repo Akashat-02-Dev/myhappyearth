@@ -1,64 +1,94 @@
 // src/components/admin/AdminDashboard.tsx
 "use client";
 
-import React, { useState } from 'react';
-import { LogOut, Package, Settings, FileText } from 'lucide-react'; // <-- ADDED FileText icon
-import ProductsTab from './ProductsTab';
-import SettingsTab from './SettingsTab';
-import BlogTab from './BlogTab'; // <-- ADDED BlogTab import
+import React, { useState } from "react";
+import { LogOut, Package, Settings, FileText, Truck } from "lucide-react";
+import ProductsTab from "./ProductsTab";
+import SettingsTab from "./SettingsTab";
+import BlogTab from "./BlogTab";
+import FulfillmentTab from "./FulfillmentTab";
 
 export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
-  // ADDED 'blogs' to the state union
-  const [activeTab, setActiveTab] = useState<'products' | 'settings' | 'blogs'>('products');
+  const [activeTab, setActiveTab] = useState<
+    "fulfillment" | "products" | "blogs" | "settings"
+  >("fulfillment");
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800 p-8">
+    <div className="min-h-screen bg-[#F9F8F4] text-[#1C3A2F] p-6 md:p-8">
       <div className="max-w-7xl mx-auto flex flex-col gap-8">
-        
         {/* Header */}
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Admin Portal</h1>
-            <p className="text-gray-500 mt-1">Manage your storefront data and configurations.</p>
+            <h1 className="text-3xl font-extrabold text-[#1C3A2F]">
+              Admin Portal
+            </h1>
+            <p className="text-[#1C3A2F]/70 mt-1 text-sm">
+              Manage Australian fulfillment, Sydney/Brisbane inventory, bundles, reviews &amp; content.
+            </p>
           </div>
-          <button onClick={onLogout} className="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl font-semibold hover:bg-gray-50 transition shadow-sm">
-            <LogOut className="w-5 h-5" /> Logout
+          <button
+            onClick={onLogout}
+            className="flex items-center gap-2 bg-white border border-[#1C3A2F]/15 text-[#1C3A2F] px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-[#E4EFE9] transition shadow-xs cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" /> Logout
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex gap-4 border-b border-gray-200 pb-px overflow-x-auto">
-          <button 
-            onClick={() => setActiveTab('products')} 
-            className={`flex items-center whitespace-nowrap gap-2 px-6 py-3 font-semibold text-lg transition-colors border-b-2 ${activeTab === 'products' ? 'border-[#6F9B69] text-[#6F9B69]' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+        <div className="flex gap-4 border-b border-[#1C3A2F]/12 pb-px overflow-x-auto">
+          <button
+            onClick={() => setActiveTab("fulfillment")}
+            className={`flex items-center whitespace-nowrap gap-2 px-5 py-3 font-bold text-sm md:text-base transition-colors border-b-2 cursor-pointer ${
+              activeTab === "fulfillment"
+                ? "border-[#C85A32] text-[#C85A32]"
+                : "border-transparent text-[#1C3A2F]/65 hover:text-[#1C3A2F]"
+            }`}
           >
-            <Package className="w-5 h-5" /> Inventory
-          </button>
-          
-          {/* THE NEW BLOG TAB BUTTON */}
-          <button 
-            onClick={() => setActiveTab('blogs')} 
-            className={`flex items-center whitespace-nowrap gap-2 px-6 py-3 font-semibold text-lg transition-colors border-b-2 ${activeTab === 'blogs' ? 'border-[#6F9B69] text-[#6F9B69]' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
-          >
-            <FileText className="w-5 h-5" /> Blog Manager
+            <Truck className="w-4 h-4" /> Orders &amp; Fulfillment
           </button>
 
-          <button 
-            onClick={() => setActiveTab('settings')} 
-            className={`flex items-center whitespace-nowrap gap-2 px-6 py-3 font-semibold text-lg transition-colors border-b-2 ${activeTab === 'settings' ? 'border-[#6F9B69] text-[#6F9B69]' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+          <button
+            onClick={() => setActiveTab("products")}
+            className={`flex items-center whitespace-nowrap gap-2 px-5 py-3 font-bold text-sm md:text-base transition-colors border-b-2 cursor-pointer ${
+              activeTab === "products"
+                ? "border-[#C85A32] text-[#C85A32]"
+                : "border-transparent text-[#1C3A2F]/65 hover:text-[#1C3A2F]"
+            }`}
           >
-            <Settings className="w-5 h-5" /> Attributes Settings
+            <Package className="w-4 h-4" /> Inventory
+          </button>
+
+          <button
+            onClick={() => setActiveTab("blogs")}
+            className={`flex items-center whitespace-nowrap gap-2 px-5 py-3 font-bold text-sm md:text-base transition-colors border-b-2 cursor-pointer ${
+              activeTab === "blogs"
+                ? "border-[#C85A32] text-[#C85A32]"
+                : "border-transparent text-[#1C3A2F]/65 hover:text-[#1C3A2F]"
+            }`}
+          >
+            <FileText className="w-4 h-4" /> Blog Manager
+          </button>
+
+          <button
+            onClick={() => setActiveTab("settings")}
+            className={`flex items-center whitespace-nowrap gap-2 px-5 py-3 font-bold text-sm md:text-base transition-colors border-b-2 cursor-pointer ${
+              activeTab === "settings"
+                ? "border-[#C85A32] text-[#C85A32]"
+                : "border-transparent text-[#1C3A2F]/65 hover:text-[#1C3A2F]"
+            }`}
+          >
+            <Settings className="w-4 h-4" /> Attributes Settings
           </button>
         </div>
 
         {/* Render Active Tab */}
         <div className="pt-2">
-          {activeTab === 'products' && <ProductsTab />}
-          {activeTab === 'blogs' && <BlogTab />}
-          {activeTab === 'settings' && <SettingsTab />}
+          {activeTab === "fulfillment" && <FulfillmentTab />}
+          {activeTab === "products" && <ProductsTab />}
+          {activeTab === "blogs" && <BlogTab />}
+          {activeTab === "settings" && <SettingsTab />}
         </div>
-
       </div>
     </div>
   );
-}   
+}

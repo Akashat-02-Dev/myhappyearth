@@ -33,10 +33,9 @@ export default function ProductsHero() {
             Sustainable Collection
           </h1>
           
-          {/* Subtitle/Tagline: Medium Serif White Text */}
-          {/* NOTE: Replicated typos "is vote vote" exactly as shown in reference image_7.png */}
+          {/* Subtitle/Tagline */}
           <p className="font-serif font-medium text-lg md:text-xl lg:text-2xl leading-relaxed opacity-90">
-            Every product you choose is vote vote for the planet
+            Every product you choose is a vote for the planet
           </p>
         </div>
 

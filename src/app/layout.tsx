@@ -1,23 +1,32 @@
+// src/app/layout.tsx
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-// 1. Import Next.js Script component for performance optimization
-import Script from "next/script"; 
+import { Plus_Jakarta_Sans, Instrument_Serif, Inter } from "next/font/google";
 import "@/app/globals.css";
+import StorefrontProviders from "@/components/providers/StorefrontProviders";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument",
   subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
 });
 
-// 2. Upgraded Metadata for SEO and professional presentation
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "My Happy Earth | Sustainable Living",
-  description: "Australia's Home of Sustainable Living. Curating sustainable, eco-friendly products that are kind to you and gentle on the planet.",
+  title: "My Happy Earth | Australian Sustainable Home & Everyday Plastic Swaps",
+  description:
+    "Botanical, plastic-free everyday essentials dispatched same-day from Sydney NSW & Brisbane QLD. Certified home-compostable swaps with Subscribe & Save.",
 };
 
 export default function RootLayout({
@@ -26,27 +35,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en-AU">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${jakartaSans.variable} ${instrumentSerif.variable} ${inter.variable} antialiased bg-[#F9F8F4] text-[#1C3A2F]`}
       >
-        {/* Your Navbar would typically go here */}
-        
-        {children}
-        
-        {/* Your Footer would typically go here */}
-
-        {/* 3. THE RENDER-BLOCKING FIX:
-          When you are ready to add Google Analytics, Meta Pixel, or other third-party tools, 
-          uncomment this Script tag. The `strategy="lazyOnload"` tells the browser to wait 
-          until the page is fully painted before downloading the script, completely eliminating 
-          the render-blocking penalty!
-        */}
-        {/* <Script 
-          src="https://www.googletagmanager.com/gtag/js?id=YOUR_TRACKING_ID" 
-          strategy="lazyOnload" 
-        />
-        */}
+        <StorefrontProviders>{children}</StorefrontProviders>
       </body>
     </html>
   );

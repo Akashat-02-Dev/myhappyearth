@@ -44,7 +44,7 @@ const ContactContent = () => {
 
       {/* 1. IF THE USER CLICKED "FAQs" IN NAVBAR/FOOTER */}
       {isFAQView ? (
-        <div className="w-full flex-grow pt-36 pb-12 bg-earth-light flex flex-col items-center">
+        <div className="w-full flex-grow pt-40 pb-12 bg-earth-light flex flex-col items-center">
           
           {/* A sleek toggle to let users easily switch back to the contact form */}
           <div className="max-w-md w-full mx-auto flex bg-earth-forest/10 rounded-full p-1 mb-8">
@@ -80,7 +80,7 @@ const ContactContent = () => {
               <div className="absolute inset-0 bg-earth-forest/20 backdrop-brightness-[.80]"></div>
             </div>
 
-            <div className="relative z-20 h-full flex flex-col pt-32 pb-12 px-6 md:px-12 lg:px-24 items-center justify-between">
+            <div className="relative z-20 h-full flex flex-col pt-36 pb-12 px-6 md:px-12 lg:px-24 items-center justify-between">
               <div className="flex-1 flex flex-col items-center justify-center w-full">
                 <ContactHeader />
                 <ContactIconsGrid />

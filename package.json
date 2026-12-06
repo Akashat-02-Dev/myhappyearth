@@ -1,25 +1,33 @@
 {
-  "name": "myhappyearth",
+  "name": "myhappyearth-v2",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbo",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:seed": "tsx scripts/seed-supabase.ts",
+    "db:seed:dry": "tsx scripts/seed-supabase.ts --dry-run"
   },
-"browserslist": [
+  "browserslist": [
     "defaults",
     "not IE 11",
     "not dead"
   ],
   "dependencies": {
+    "@stripe/react-stripe-js": "^8.0.0",
+    "@stripe/stripe-js": "^10.5.0",
+    "@supabase/supabase-js": "^2.120.0",
     "firebase": "^12.11.0",
+    "framer-motion": "^15.0.1",
     "lucide-react": "^0.577.0",
     "next": "16.1.7",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "react-scroll": "^1.9.3"
+    "react-scroll": "^1.9.3",
+    "stripe": "^23.2.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@svgr/webpack": "^8.1.0",
@@ -32,6 +40,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.1.7",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

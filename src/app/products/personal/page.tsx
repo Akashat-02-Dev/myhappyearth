@@ -1,47 +1,71 @@
 // src/app/products/personal/page.tsx
 "use client";
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import RichCategoryCard from '@/components/products/RichCategoryCard';
-import { personalCategories } from '@/data/productsCategoriesData';
-import { ArrowLeft } from 'lucide-react'; // Added icon
+import React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import RichCategoryCard from "@/components/products/RichCategoryCard";
+import { personalCategories } from "@/data/productsCategoriesData";
+import { ArrowLeft, Sparkles, PackagePlus } from "lucide-react";
+import { useCartStore } from "@/store/useCartStore";
 
 export default function PersonalShopPage() {
-  const router = useRouter(); // Initialize router for back navigation
+  const router = useRouter();
+  const openQuiz = useCartStore((s) => s.openQuiz);
 
   return (
-    <main className="relative w-full bg-[#FAF3DD] min-h-screen flex flex-col">
-      <div className="absolute top-0 w-full z-50">
-        <Navbar invert={true} /> 
-      </div>
+    <main className="relative w-full bg-[#F9F8F4] min-h-screen flex flex-col text-[#1C3A2F]">
+      <Navbar invert={true} permanentInvert={true} />
 
-      {/* Back Button Section */}
-      <div className="pt-32 px-6 md:px-12 lg:px-24 w-full max-w-[1400px] mx-auto z-10 relative">
-        <button 
-          onClick={() => router.back()} 
-          className="inline-flex items-center gap-2 text-sm font-bold tracking-widest uppercase transition-colors duration-300 text-[#588157] hover:text-[#344E41] group outline-none"
+      <div className="pt-36 px-6 md:px-12 lg:px-24 w-full max-w-[1400px] mx-auto">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-colors text-[#1C3A2F]/70 hover:text-[#C85A32] group cursor-pointer"
         >
-          <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-300" /> Back
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />{" "}
+          Back
         </button>
       </div>
 
-      {/* Hero Header */}
-      <div className="pt-8 pb-16 px-6 md:px-12 lg:px-24 text-center">
-        <span className="text-[#588157] font-bold tracking-widest uppercase text-sm mb-4 block">
+      <div className="pt-8 pb-12 px-6 md:px-12 lg:px-24 text-center space-y-5">
+        <span className="inline-block px-3.5 py-1 rounded-full bg-[#E4EFE9] text-[#1C3A2F] font-bold tracking-widest uppercase text-xs">
           Path 1: Everyday Earth
         </span>
-        <h1 className="text-5xl md:text-6xl lg:text-7xl font-serif font-extrabold text-[#344E41] mb-6 drop-shadow-md">
-          Personal Shop
+        <h1 className="text-4xl md:text-6xl font-extrabold text-[#1C3A2F]">
+          Personal Swaps for Australian Homes
         </h1>
-        <p className="text-lg md:text-xl text-[#344E41]/80 max-w-2xl mx-auto font-medium leading-relaxed">
-          Small swaps for your daily life. Curated for individuals and sustainable homes.
+        <p className="text-base md:text-lg text-[#1C3A2F]/75 max-w-2xl mx-auto font-medium leading-relaxed">
+          Choose a room collection below, build a 3+ item Starter Kit for up to 25% off, or take our 60-second Swap Quiz.
         </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link
+            href="/products/shop?path=personal"
+            className="px-6 py-3 rounded-full bg-[#C85A32] hover:bg-[#B04A25] text-white text-sm font-bold transition-colors shadow-sm"
+          >
+            Shop All Personal Swaps
+          </Link>
+          <Link
+            href="/products/bundle"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#E4EFE9] hover:bg-[#1C3A2F] hover:text-white text-[#1C3A2F] text-sm font-bold transition-colors"
+          >
+            <PackagePlus className="w-4 h-4" />
+            Build a Bundle (-25%)
+          </Link>
+          <button
+            type="button"
+            onClick={openQuiz}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-[#1C3A2F]/15 hover:border-[#C85A32] text-[#1C3A2F] text-sm font-bold transition-colors cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4 text-[#C85A32]" />
+            Take 60s Quiz (-20%)
+          </button>
+        </div>
       </div>
 
-      {/* Grid */}
       <div className="flex-grow px-6 md:px-12 lg:px-24 pb-24">
         <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {personalCategories.map((cat) => (

@@ -1,63 +1,83 @@
 // src/components/ImpactStats.tsx
-export default function ImpactStats() {
-  const stats = [
-    {
-      number: "2,500+",
-      title: "Products Recycled",
-      description: "Items rescued from the waste cycle and given a second life - because \"throwaway\" should never have meant \"forever.\""
-    },
-    {
-      number: "50,000+",
-      title: "Trees Planted",
-      description: "Roots in the ground, carbon in the trunk, shade for the next generation. Reforestation is repair - and we're not stopping."
-    },
-    {
-      number: "800 kg",
-      title: "Plastic Diverted",
-      description: "Nearly a tonne of plastic that will never reach a coastline, a river, or a turtle's stomach. Every gram replaced was a gram refused."
-    },
-    // {
-    //   number: "3,500+",
-    //   title: "People Who Took Action",
-    //   description: "Not customers. Not transactions. People who looked at the problem and chose to be part of the solution."
-    // },
-    {
-      number: "150+",
-      title: "Businesses Who Partnered With Us",
-      description: "Companies who chose to be part of the solution."
-    }
-  ];
+import Link from "next/link";
+import { ShieldCheck, FileCheck2, Truck, Recycle } from "lucide-react";
 
+const VERIFIED_PILLARS = [
+  {
+    metric: "AS 5810 / AS 4736",
+    title: "Certified Compostable",
+    description:
+      "Compostable liners and natural fibres verified to Australian home (AS 5810) or commercial FOGO (AS 4736) standards—never vague 'oxo-degradable' claims.",
+    icon: ShieldCheck,
+  },
+  {
+    metric: "100% Plastic-Free",
+    title: "Parcel Packaging",
+    description:
+      "Every parcel leaves our warehouses in FSC-certified recycled kraft cartons sealed with water-activated paper tape—zero bubble wrap or poly satchels.",
+    icon: Recycle,
+  },
+  {
+    metric: "NSW 2120 & QLD 4207",
+    title: "Local Dual Dispatch",
+    description:
+      "Orders automatically route to our Thornleigh (Sydney) or Holmview (Brisbane) hub to cut domestic freight distances and support same-day dispatch.",
+    icon: Truck,
+  },
+  {
+    metric: "100% Disclosed",
+    title: "Material Breakdown",
+    description:
+      "Every product page publishes exact material composition, supplier certification scope, and end-of-life council bin instructions.",
+    icon: FileCheck2,
+  },
+];
+
+export default function ImpactStats() {
   return (
-    <section className="py-24 px-6 md:px-12 lg:px-24 bg-[#FAF3DD] relative border-t border-earth-deep/5">
+    <section className="py-20 px-6 md:px-12 bg-[#F9F8F4] border-t border-[#1C3A2F]/8">
       <div className="max-w-7xl mx-auto flex flex-col items-center">
-        <h2 className="text-3xl md:text-5xl font-serif font-bold text-center text-earth-deep mb-4 leading-tight max-w-3xl">
-          This is what happens when thousands of us refuse to look away.
+        <span className="px-3.5 py-1 rounded-full bg-[#E4EFE9] text-[#1C3A2F] text-xs font-bold uppercase tracking-wider mb-4">
+          ACCC-Aligned Material Transparency
+        </span>
+        <h2 className="text-3xl md:text-5xl font-extrabold text-center text-[#1C3A2F] mb-4 leading-tight max-w-3xl">
+          Every claim backed by standards, never guesswork.
         </h2>
-        <div className="w-24 h-1 bg-earth-sage mb-16 rounded-full"></div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16 w-full">
-          {stats.map((stat, index) => (
-            <div 
-              key={index} 
-              className="flex flex-col items-center text-center p-8 bg-white/60 rounded-3xl shadow-sm border border-earth-forest/10 hover:shadow-lg hover:-translate-y-2 transition-all duration-300"
-            >
-              <h3 className="text-4xl font-extrabold text-earth-forest mb-2">
-                {stat.number}
-              </h3>
-              <h4 className="text-xl font-bold text-earth-deep mb-4 uppercase tracking-wide">
-                {stat.title}
-              </h4>
-              <p className="text-earth-deep/80 text-sm leading-relaxed">
-                {stat.description}
-              </p>
-            </div>
-          ))}
+        <p className="text-sm md:text-base text-[#1C3A2F]/75 text-center max-w-2xl mb-12">
+          We replace broad marketing slogans with clear material specifications, independent Australian composting certifications, and transparent local dispatch.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 w-full">
+          {VERIFIED_PILLARS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="flex flex-col items-start text-left p-7 bg-white rounded-3xl shadow-xs border border-[#1C3A2F]/8 hover:shadow-md transition-shadow"
+              >
+                <div className="p-3 rounded-2xl bg-[#E4EFE9] text-[#1C3A2F] mb-4">
+                  <Icon className="w-6 h-6" />
+                </div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#C85A32] mb-1">
+                  {item.metric}
+                </span>
+                <h3 className="text-lg font-bold text-[#1C3A2F] mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-[#1C3A2F]/75 text-sm leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+            );
+          })}
         </div>
 
-        <button className="bg-earth-deep text-earth-light px-10 py-4 rounded-full font-bold text-lg hover:bg-earth-forest transition-all duration-300 shadow-xl">
-          See the Full Impact Report
-        </button>
+        <Link
+          href="/our-impact"
+          className="bg-[#1C3A2F] hover:bg-[#C85A32] text-white px-8 py-3.5 rounded-full font-bold text-sm transition-colors shadow-sm"
+        >
+          Read Our Material &amp; Impact Methodology
+        </Link>
       </div>
     </section>
   );

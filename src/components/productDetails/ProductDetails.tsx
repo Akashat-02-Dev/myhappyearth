@@ -27,7 +27,16 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({ data, quantity, setQuan
         quantity={quantity}
         setQuantity={setQuantity}
       />
-      <SustainableProof proofPoints={data.sustainableProof} />
+      <SustainableProof
+        certifications={data.ecoCertifications || []}
+        materialBreakdown={
+          data.materialBreakdown ||
+          (Array.isArray(data.sustainableProof)
+            ? data.sustainableProof.join(" • ")
+            : "")
+        }
+        plasticItemsReplacedEst={data.plasticItemsReplacedEst || 25}
+      />
     </>
   );
 };

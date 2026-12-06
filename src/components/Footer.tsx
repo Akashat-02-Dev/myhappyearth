@@ -1,29 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from 'next/link';
 import { 
   ArrowRight, 
   Mail, 
   Phone, 
-  MapPin, 
-  Leaf, 
-  Truck, 
-  ShieldCheck 
+  MapPin 
 } from 'lucide-react';
-import { Playfair_Display, Montserrat } from 'next/font/google';
-
-// 1. INITIALIZE FONTS
-const playfair = Playfair_Display({ 
-  subsets: ['latin'], 
-  weight: ['700', '800'], 
-  style: ['normal', 'italic'] 
-});
-
-const montserrat = Montserrat({ 
-  subsets: ['latin'], 
-  weight: ['400', '500'] 
-});
 
 // 2. DYNAMIC ROUTING HELPER
 const getHrefForLink = (linkName: string) => {
@@ -66,9 +51,14 @@ function FooterLinkColumn({
       </h4>
       <div className="flex flex-col gap-3.5">
         {links.map((link, index) => {
-          // Shop categories use URL search params, standard links use Next.js paths
           const targetHref = isShopCategory 
-            ? (link === 'All Products' ? '/products/shop' : `/products/shop?category=${encodeURIComponent(link)}`)
+            ? (link === 'Everyday Earth'
+                ? '/products/personal'
+                : link === 'Earth At Scale'
+                  ? '/products/commercial'
+                  : link === 'All Products'
+                    ? '/products/shop'
+                    : `/products/shop?category=${encodeURIComponent(link)}`)
             : getHrefForLink(link);
 
           return (
@@ -117,6 +107,8 @@ function SocialMedia() {
 
 // 5. MAIN FOOTER COMPONENT
 export default function Footer() {
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const shopLinks = [
     "Everyday Earth",
     "Earth At Scale"
@@ -126,7 +118,7 @@ export default function Footer() {
   const supportLinks = ["FAQs", "How To Order", "Privacy Policy", "Terms & Conditions"];
   
   return (
-    <footer className="w-full bg-[#344E41] text-[#FAF3DD] pt-20 pb-8 px-6 md:px-12 lg:px-24 font-sans border-t border-[#FAF3DD]/5 relative overflow-hidden">
+    <footer className="w-full bg-[#1C3A2F] text-[#F9F8F4] pt-20 pb-8 px-6 md:px-12 lg:px-24 font-sans border-t border-white/10 relative overflow-hidden">
       
       {/* Background Decorative Glow */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#A3B18A]/5 rounded-full blur-[120px] pointer-events-none" />
@@ -149,12 +141,12 @@ export default function Footer() {
                   priority 
                   className="w-auto h-16 md:h-20 object-contain drop-shadow-md" 
                 /> 
-                <span className={`${playfair.className} ml-4 text-2xl md:text-[1.75rem] font-bold tracking-wide uppercase leading-none`}>
+                <span className="font-serif ml-4 text-2xl md:text-[1.75rem] font-bold tracking-wide uppercase leading-none">
                   my happy earth
                 </span>
               </Link>
               
-              <p className={`${montserrat.className} text-[#FAF3DD]/80 font-medium text-sm md:text-[15px] leading-relaxed max-w-sm`}>
+              <p className="font-sans text-[#FAF3DD]/80 font-medium text-sm md:text-[15px] leading-relaxed max-w-sm">
                 Curating sustainable, eco-friendly products that are kind to you and gentle on the planet. Small changes, massive impact.
               </p>
             </div>
@@ -172,7 +164,7 @@ export default function Footer() {
                 <Mail className="w-5 h-5 text-[#A3B18A] shrink-0" />
                 <span className="group-hover:text-[#FAF3DD] transition-colors">hello@myhappyearth.com.au</span>
               </a>
-              <a href="tel:1800123456" className="flex items-center gap-3 group w-fit">
+              <a href="tel:+61469746076" className="flex items-center gap-3 group w-fit">
                 <Phone className="w-5 h-5 text-[#A3B18A] shrink-0" />
                 <span className="group-hover:text-[#FAF3DD] transition-colors">+61 (0)469 746 076</span>
               </a>
@@ -198,27 +190,42 @@ export default function Footer() {
             <h4 className="text-sm font-bold uppercase tracking-widest text-[#FAF3DD]">
               Stay Connected
             </h4>
-            <p className="text-[#FAF3DD]/70 text-sm leading-relaxed">
-              Join 50,000+ eco-warriors. Get exclusive offers, new arrivals, and zero-waste tips delivered to your inbox.
+            <p className="text-[#FAF3DD]/75 text-sm leading-relaxed">
+              Join 3,500+ Australian households. Get exclusive bundle drops, seasonal swaps, and AS 5810 composting tips.
             </p>
             
-            <form className="relative flex flex-col gap-3 group mt-2" onSubmit={(e) => e.preventDefault()}>
+            <form
+              className="relative flex flex-col gap-3 group mt-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newsletterEmail.trim()) return;
+                setNewsletterSubscribed(true);
+                setNewsletterEmail("");
+              }}
+            >
               <div className="relative">
                 <input 
                   type="email" 
                   placeholder="Enter your email address" 
                   required
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
                   suppressHydrationWarning={true}
                   className="w-full bg-[#FAF3DD]/5 backdrop-blur-md border border-[#FAF3DD]/10 px-5 py-4 pr-16 rounded-2xl text-sm text-[#FAF3DD] placeholder:text-[#FAF3DD]/40 focus:border-[#A3B18A] focus:ring-2 focus:ring-[#A3B18A]/20 focus:bg-[#FAF3DD]/10 outline-none transition-all duration-300 shadow-inner"
                 />
                 <button 
                   type="submit"
-                  className="absolute right-2 top-2 bottom-2 aspect-square bg-[#A3B18A] text-[#344E41] rounded-xl flex items-center justify-center hover:bg-[#FAF3DD] hover:shadow-[0_4px_15px_rgba(163,177,138,0.4)] hover:-translate-y-0.5 transition-all duration-300 ease-out"
+                  className="absolute right-2 top-2 bottom-2 aspect-square bg-[#C85A32] text-white rounded-xl flex items-center justify-center hover:bg-[#B04A25] transition-all duration-300 ease-out cursor-pointer"
                   aria-label="Subscribe"
                 >
                   <ArrowRight className="w-5 h-5 font-bold" />
                 </button>
               </div>
+              {newsletterSubscribed && (
+                <p className="text-xs font-semibold text-[#E4EFE9] px-2">
+                  Thanks for subscribing! Check your inbox for your welcome swap guide.
+                </p>
+              )}
               <p className="text-[11px] text-[#FAF3DD]/50 px-2">
                 By subscribing, you agree to our <Link href="/legal" className="underline hover:text-[#FAF3DD] transition-colors">Privacy Policy</Link>.
               </p>

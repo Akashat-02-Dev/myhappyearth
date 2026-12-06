@@ -9,7 +9,7 @@ import EnquiryForm from '@/components/enquiry/EnquiryForm';
 
 function EnquiryContent() {
   return (
-    <div className="w-full max-w-[1400px] mx-auto px-4 md:px-8 lg:px-12 py-12 pt-36 pb-24">
+    <div className="w-full max-w-[1400px] mx-auto px-4 md:px-8 lg:px-12 py-12 pt-40 pb-24">
       <div className="text-center max-w-2xl mx-auto mb-16">
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-earth-dark mb-6">
           How can we assist?

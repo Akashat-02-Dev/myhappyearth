@@ -1,16 +1,63 @@
 @import "tailwindcss";
 
 @theme {
-  /* Your custom My Happy Earth color palette */
-  --color-earth-light: #FAF3DD;
+  /* Botanical Apple Minimalism Design Tokens */
+  --color-alabaster: #F9F8F4;
+  --color-linen: #FFFFFF;
+  --color-eucalyptus: #1C3A2F;
+  --color-terracotta: #C85A32;
+  --color-terracotta-hover: #B04A25;
+  --color-sage-mist: #E4EFE9;
+  --color-amber-ochre: #D97706;
+
+  /* Harmonized Legacy Earth Tokens (keeps B2B & secondary tracks cohesive) */
+  --color-earth-light: #F9F8F4;
   --color-earth-sage: #A3B18A;
   --color-earth-leaf: #588157;
-  --color-earth-forest: #3A5A40;
-  --color-earth-deep: #344E41;
+  --color-earth-forest: #1C3A2F;
+  --color-earth-deep: #1C3A2F;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
 }
 
-/* You can keep any other custom base CSS below this */
+:root {
+  --surface-border: rgba(28, 43, 35, 0.08);
+  --glass-bg: rgba(249, 248, 244, 0.78);
+}
+
 body {
-  background-color: var(--color-earth-light);
-  color: var(--color-earth-deep);
+  background-color: var(--color-alabaster);
+  color: var(--color-eucalyptus);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-panel {
+  background: rgba(249, 248, 244, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(28, 43, 35, 0.08);
+}
+
+@keyframes infinite-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-infinite-scroll {
+  animation: infinite-scroll 42s linear infinite;
 }
