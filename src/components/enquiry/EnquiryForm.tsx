@@ -5,7 +5,6 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation'; // <-- Added useRouter
 import FormInput from '@/components/ui/FormInput';
 import FormTextarea from '@/components/ui/FormTextarea';
-import { submitEnquiry } from '@/data/enquiryData';
 import { Send, CheckCircle2, Building2, User, ArrowLeft } from 'lucide-react'; // <-- Added ArrowLeft
 
 export default function EnquiryForm() {
@@ -44,14 +43,18 @@ export default function EnquiryForm() {
     e.preventDefault();
     setStatus('loading');
     try {
-      await submitEnquiry(formData);
+      const res = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) throw new Error('Submission rejected');
       setStatus('success');
-      // Reset form state
       setFormData({ 
         enquiryType: 'Individual', companyName: '', firstName: '', 
         lastName: '', email: '', phone: '', reference: '', message: '' 
       });
-    } catch (error) {
+    } catch {
       setStatus('error');
     }
   };

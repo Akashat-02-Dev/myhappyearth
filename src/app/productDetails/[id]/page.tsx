@@ -9,6 +9,7 @@ import {
   fetchProductReviews,
 } from "@/lib/repositories/catalog";
 import { getAppUrl } from "@/lib/env";
+import { safeJsonLd } from "@/lib/security/sanitize";
 
 export const revalidate = 300;
 
@@ -85,7 +86,7 @@ export default async function DynamicProductPage({
     <main className="min-h-screen flex flex-col bg-[#F9F8F4]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <Navbar invert={true} permanentInvert={true} />
       <ProductDetailClient product={product} initialReviews={reviews} />

@@ -1,109 +1,188 @@
+// src/app/admin/page.tsx
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import AdminDashboard from '@/components/admin/AdminDashboard';
-import { Lock } from 'lucide-react';
-
-// Hardcoded Credentials for Demo Purposes
-const ADMIN_SECRET_ID = 'admin';
-const ADMIN_SECRET_PASS = 'earth2026'; // Change this to whatever you prefer!
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import AdminDashboard from "@/components/admin/AdminDashboard";
+import { Lock, ShieldCheck, Eye, EyeOff, ArrowLeft } from "lucide-react";
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [adminUser, setAdminUser] = useState<string>("admin");
   const [isChecking, setIsChecking] = useState(true);
-  
-  // Login Form State
-  const [userId, setUserId] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [isConfigured, setIsConfigured] = useState(true);
 
-  // Check if already logged in on page load
+  const [userId, setUserId] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
   useEffect(() => {
-    const sessionAuth = sessionStorage.getItem('admin_authenticated');
-    if (sessionAuth === 'true') {
-      setIsAuthenticated(true);
-    }
-    setIsChecking(false);
+    fetch("/api/admin/auth/session", { credentials: "include" })
+      .then((res) => res.json())
+      .then((data) => {
+        setIsConfigured(Boolean(data.configured));
+        if (data.authenticated) {
+          setIsAuthenticated(true);
+          if (data.username) setAdminUser(data.username);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsChecking(false));
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (userId === ADMIN_SECRET_ID && password === ADMIN_SECRET_PASS) {
+    setSubmitting(true);
+    setError("");
+
+    try {
+      const res = await fetch("/api/admin/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username: userId, password }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Invalid credentials. Access Denied.");
+        return;
+      }
+
+      setAdminUser(data.username || userId);
       setIsAuthenticated(true);
-      sessionStorage.setItem('admin_authenticated', 'true');
-      setError('');
-    } else {
-      setError('Invalid ID or Password. Access Denied.');
+      setPassword("");
+    } catch {
+      setError("Network error while verifying credentials.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    sessionStorage.removeItem('admin_authenticated');
-    setUserId('');
-    setPassword('');
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } finally {
+      setIsAuthenticated(false);
+      setUserId("");
+      setPassword("");
+    }
   };
 
-  // Show a blank/loading screen while checking session storage to prevent flash of login screen
-  if (isChecking) return <div className="min-h-screen bg-gray-50"></div>;
-
-  // Render Dashboard if Authenticated
-  if (isAuthenticated) {
-    return <AdminDashboard onLogout={handleLogout} />;
+  if (isChecking) {
+    return (
+      <div className="min-h-screen bg-[#F9F8F4] flex items-center justify-center text-sm font-semibold text-[#1C3A2F]">
+        Verifying secure admin session...
+      </div>
+    );
   }
 
-  // Render Login Screen if NOT Authenticated
+  if (isAuthenticated) {
+    return <AdminDashboard adminUsername={adminUser} onLogout={handleLogout} />;
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAF7] p-6">
-      <div className="bg-white w-full max-w-md p-10 rounded-[2rem] shadow-2xl border border-gray-100">
-        
-        <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-16 h-16 bg-[#D0F1D8] text-[#3A7045] rounded-full flex items-center justify-center mb-4">
-            <Lock className="w-8 h-8" />
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F9F8F4] text-[#1C3A2F] p-6">
+      <div className="w-full max-w-md mb-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1C3A2F]/70 hover:text-[#C85A32] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Storefront
+        </Link>
+      </div>
+
+      <div className="bg-white w-full max-w-md p-8 sm:p-10 rounded-3xl shadow-xl border border-[#1C3A2F]/10 space-y-6">
+        <div className="flex flex-col items-center text-center">
+          <div className="w-14 h-14 bg-[#E4EFE9] text-[#1C3A2F] rounded-2xl flex items-center justify-center mb-4">
+            <Lock className="w-7 h-7" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Portal</h1>
-          <p className="text-gray-500 font-medium">Restricted Access. Please log in.</p>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E4EFE9]/75 text-[11px] font-bold uppercase tracking-wider text-[#1C3A2F] mb-2">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Server-Signed HttpOnly Auth
+          </span>
+          <h1 className="text-3xl font-extrabold text-[#1C3A2F]">
+            Admin Portal
+          </h1>
+          <p className="text-sm text-[#1C3A2F]/70 mt-1">
+            Restricted access for My Happy Earth operations.
+          </p>
         </div>
 
-        <form onSubmit={handleLogin} className="flex flex-col gap-5">
+        {!isConfigured && (
+          <div className="p-4 rounded-2xl bg-[#D97706]/10 border border-[#D97706]/30 text-xs text-[#92400E] leading-relaxed">
+            <strong>Setup required:</strong> Configure{" "}
+            <code className="font-mono">ADMIN_USERNAME</code>,{" "}
+            <code className="font-mono">ADMIN_PASSWORD</code>, and{" "}
+            <code className="font-mono">ADMIN_SESSION_SECRET</code> in server{" "}
+            <code className="font-mono">.env.local</code> to enable admin sign-in.
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="flex flex-col gap-4">
           {error && (
-            <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm font-semibold border border-red-100 text-center">
+            <div className="bg-red-50 text-red-700 p-3.5 rounded-2xl text-xs font-semibold border border-red-200 text-center">
               {error}
             </div>
           )}
-          
+
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">Admin ID</label>
-            <input 
-              type="text" 
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#1C3A2F]/70 mb-1.5">
+              Admin ID
+            </label>
+            <input
+              type="text"
+              autoComplete="username"
               value={userId}
               onChange={(e) => setUserId(e.target.value)}
-              className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#6F9B69] focus:bg-white outline-none transition"
-              placeholder="Enter Secret ID"
+              className="w-full px-4 py-3 bg-[#F9F8F4] border border-[#1C3A2F]/15 rounded-2xl text-sm focus:border-[#1C3A2F] focus:bg-white outline-none transition"
+              placeholder="Enter Admin ID"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">Password</label>
-            <input 
-              type="password" 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#6F9B69] focus:bg-white outline-none transition"
-              placeholder="••••••••"
-              required
-            />
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#1C3A2F]/70 mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 pr-11 bg-[#F9F8F4] border border-[#1C3A2F]/15 rounded-2xl text-sm focus:border-[#1C3A2F] focus:bg-white outline-none transition"
+                placeholder="••••••••••••"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#1C3A2F]/55 hover:text-[#1C3A2F] cursor-pointer"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
+            </div>
           </div>
 
-          <button 
-            type="submit" 
-            className="w-full bg-[#6F9B69] text-white py-4 rounded-xl font-bold text-lg hover:bg-[#5b8256] transition shadow-lg mt-2 active:scale-[0.98]"
+          <button
+            type="submit"
+            disabled={submitting || !isConfigured}
+            className="w-full bg-[#C85A32] hover:bg-[#B04A25] disabled:opacity-50 text-white py-3.5 rounded-full font-bold text-sm transition shadow-md mt-2 cursor-pointer"
           >
-            Authenticate
+            {submitting ? "Verifying..." : "Sign In Securely"}
           </button>
         </form>
-        
       </div>
     </div>
   );

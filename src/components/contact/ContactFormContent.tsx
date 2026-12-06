@@ -5,7 +5,6 @@ import React, { useState } from 'react';
 import { contactInputs } from '@/data/contactFormData';
 import ContactInputGroup from './ContactInputGroup';
 import ContactActionButtons from './ContactActionButtons';
-import { submitContactInquiry } from '@/data/contactData'; // Import our new Firebase function
 
 export default function ContactFormContent() {
   // 1. State to hold the form data
@@ -24,17 +23,20 @@ export default function ContactFormContent() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // 4. Handle Firebase Submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('loading');
     
     try {
-      await submitContactInquiry(formData);
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) throw new Error('Submission rejected');
       setStatus('success');
-      // Reset form after successful submission
       setFormData({ name: '', email: '', subject: '', message: '' }); 
-    } catch (error) {
+    } catch {
       setStatus('error');
     }
   };

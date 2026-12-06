@@ -1,5 +1,6 @@
 // src/lib/email/templates.ts
 import { formatAudCents } from "@/lib/stripe";
+import { escapeHtml, sanitizeSafeUrl } from "@/lib/security/sanitize";
 import type { WarehouseCode } from "@/types/commerce";
 
 export interface TaxInvoiceEmailParams {
@@ -31,7 +32,7 @@ export function buildOrderTaxInvoiceEmailHtml(
     .map(
       (item) =>
         `<tr>
-          <td style="padding:8px 0;border-bottom:1px solid #e4efe9;">${item.quantity}x ${item.name}</td>
+          <td style="padding:8px 0;border-bottom:1px solid #e4efe9;">${Number(item.quantity) || 1}x ${escapeHtml(item.name)}</td>
           <td style="padding:8px 0;border-bottom:1px solid #e4efe9;text-align:right;">${formatAudCents(item.lineTotalCents)}</td>
         </tr>`
     )
@@ -42,11 +43,11 @@ export function buildOrderTaxInvoiceEmailHtml(
       <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;padding:28px;border:1px solid rgba(28,58,47,0.1);">
         <h1 style="margin:0 0 8px;font-size:22px;">Thanks for swapping with My Happy Earth</h1>
         <p style="margin:0 0 16px;font-size:14px;color:#4b6358;">
-          Order <strong>${params.orderNumber}</strong> • Dispatched from ${hub}
+          Order <strong>${escapeHtml(params.orderNumber)}</strong> • Dispatched from ${escapeHtml(hub)}
         </p>
         ${
           showAbn
-            ? `<p style="background:#E4EFE9;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;">TAX INVOICE • My Happy Earth Pty Ltd • ${abn}</p>`
+            ? `<p style="background:#E4EFE9;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;">TAX INVOICE • My Happy Earth Pty Ltd • ${escapeHtml(abn)}</p>`
             : ""
         }
         <table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0;">
@@ -108,7 +109,7 @@ export function buildAbandonedCartEmailHtml(params: {
               ? `<p style="font-size:14px;">Use code <strong>${copyByStage.code}</strong> at checkout for 10% off.</p>`
               : ""
           }
-          <a href="${params.recoveryUrl}" style="display:inline-block;margin-top:12px;background:#C85A32;color:#FFFFFF;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold;">
+          <a href="${escapeHtml(sanitizeSafeUrl(params.recoveryUrl, "/checkout"))}" style="display:inline-block;margin-top:12px;background:#C85A32;color:#FFFFFF;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold;">
             ${copyByStage.cta}
           </a>
         </div>

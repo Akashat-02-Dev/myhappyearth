@@ -1,177 +1,201 @@
 // src/components/admin/SettingsTab.tsx
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { getShopSettings, saveShopSettings, ShopSettings } from '@/data/settingsData';
-import { Plus, X, Layers, Tag, Loader2 } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from "react";
+import type { ShopSettings } from "@/data/settingsData";
+import { Plus, X, Layers, Tag, Loader2 } from "lucide-react";
 
-export default function SettingsTab() {
-  const [settings, setSettings] = useState<ShopSettings>({ categories: [], materials: [] });
+export default function SettingsTab({
+  onUnauthorized,
+}: {
+  onUnauthorized?: () => void;
+}) {
+  const [settings, setSettings] = useState<ShopSettings>({
+    categories: [],
+    materials: [],
+  });
   const [loading, setLoading] = useState(true);
-  
-  const [newCategory, setNewCategory] = useState('');
-  const [newMaterial, setNewMaterial] = useState('');
+  const [newCategory, setNewCategory] = useState("");
+  const [newMaterial, setNewMaterial] = useState("");
 
-  // Fetch settings on mount
   useEffect(() => {
-    const fetchSettings = async () => {
-      const data = await getShopSettings();
-      setSettings(data);
-      setLoading(false);
-    };
-    fetchSettings();
-  }, []);
+    fetch("/api/admin/settings", { credentials: "include" })
+      .then((res) => {
+        if (res.status === 401) {
+          onUnauthorized?.();
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data?.settings) setSettings(data.settings);
+      })
+      .finally(() => setLoading(false));
+  }, [onUnauthorized]);
 
-  // --- CATEGORY HANDLERS ---
+  const persistSettings = useCallback(
+    async (next: ShopSettings) => {
+      setSettings(next);
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(next),
+      });
+      if (res.status === 401) onUnauthorized?.();
+    },
+    [onUnauthorized]
+  );
+
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanValue = newCategory.trim();
-    if (!cleanValue || settings.categories.includes(cleanValue)) return;
-
-    const updatedSettings = { ...settings, categories: [...settings.categories, cleanValue] };
-    setSettings(updatedSettings); // Update UI instantly
-    setNewCategory('');
-    await saveShopSettings(updatedSettings); // Save to Firebase
+    const clean = newCategory.trim();
+    if (!clean || settings.categories.includes(clean)) return;
+    setNewCategory("");
+    await persistSettings({
+      ...settings,
+      categories: [...settings.categories, clean],
+    });
   };
 
-  const handleRemoveCategory = async (categoryToRemove: string) => {
-    const updatedSettings = { 
-      ...settings, 
-      categories: settings.categories.filter(c => c !== categoryToRemove) 
-    };
-    setSettings(updatedSettings);
-    await saveShopSettings(updatedSettings);
+  const handleRemoveCategory = async (cat: string) => {
+    await persistSettings({
+      ...settings,
+      categories: settings.categories.filter((c) => c !== cat),
+    });
   };
 
-  // --- MATERIAL HANDLERS ---
   const handleAddMaterial = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanValue = newMaterial.trim();
-    if (!cleanValue || settings.materials.includes(cleanValue)) return;
-
-    const updatedSettings = { ...settings, materials: [...settings.materials, cleanValue] };
-    setSettings(updatedSettings); 
-    setNewMaterial('');
-    await saveShopSettings(updatedSettings);
+    const clean = newMaterial.trim();
+    if (!clean || settings.materials.includes(clean)) return;
+    setNewMaterial("");
+    await persistSettings({
+      ...settings,
+      materials: [...settings.materials, clean],
+    });
   };
 
-  const handleRemoveMaterial = async (materialToRemove: string) => {
-    const updatedSettings = { 
-      ...settings, 
-      materials: settings.materials.filter(m => m !== materialToRemove) 
-    };
-    setSettings(updatedSettings);
-    await saveShopSettings(updatedSettings);
+  const handleRemoveMaterial = async (mat: string) => {
+    await persistSettings({
+      ...settings,
+      materials: settings.materials.filter((m) => m !== mat),
+    });
   };
 
   if (loading) {
     return (
-      <div className="w-full py-20 flex flex-col items-center justify-center text-gray-400 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[#6F9B69]" />
-        <p className="font-medium">Loading store configurations...</p>
+      <div className="py-16 flex justify-center">
+        <Loader2 className="w-7 h-7 animate-spin text-[#1C3A2F]" />
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
-      
-      {/* CATEGORIES CARD */}
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col h-full">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="bg-white rounded-3xl shadow-xs border border-[#1C3A2F]/10 p-6 sm:p-8 flex flex-col">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-[#D0F1D8]/50 rounded-xl text-[#3A7045]">
-            <Layers className="w-6 h-6" />
+          <div className="p-3 bg-[#E4EFE9] rounded-2xl text-[#1C3A2F]">
+            <Layers className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Product Categories</h2>
-            <p className="text-sm text-gray-500">Organize your shop navigation</p>
+            <h2 className="text-lg font-extrabold text-[#1C3A2F]">
+              Product Categories
+            </h2>
+            <p className="text-xs text-[#1C3A2F]/65">
+              Organize your B2C and Commercial navigation
+            </p>
           </div>
         </div>
 
-        <form onSubmit={handleAddCategory} className="flex gap-2 mb-8">
-          <input 
-            type="text" 
-            placeholder="Add new category..." 
+        <form onSubmit={handleAddCategory} className="flex gap-2 mb-6">
+          <input
+            type="text"
+            placeholder="Add new category..."
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value)}
-            className="flex-grow border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-[#6F9B69] transition-colors"
+            className="flex-grow border border-[#1C3A2F]/15 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#1C3A2F]"
           />
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={!newCategory.trim()}
-            className="bg-[#6F9B69] text-white px-5 rounded-xl font-semibold hover:bg-[#5b8256] disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-1"
+            className="bg-[#C85A32] hover:bg-[#B04A25] text-white px-4 rounded-xl font-bold text-sm disabled:opacity-50 flex items-center gap-1 cursor-pointer"
           >
-            <Plus className="w-5 h-5" /> Add
+            <Plus className="w-4 h-4" /> Add
           </button>
         </form>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           {settings.categories.map((category) => (
-            <div key={category} className="flex items-center gap-2 bg-gray-50 border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-semibold shadow-sm animate-fade-in">
+            <div
+              key={category}
+              className="flex items-center gap-1.5 bg-[#F9F8F4] border border-[#1C3A2F]/12 text-[#1C3A2F] px-3.5 py-1.5 rounded-full text-xs font-bold"
+            >
               {category}
-              <button 
-                onClick={() => handleRemoveCategory(category)} 
-                className="text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full p-0.5 transition-colors"
+              <button
+                type="button"
+                onClick={() => handleRemoveCategory(category)}
+                className="text-[#1C3A2F]/50 hover:text-red-600 rounded-full p-0.5 cursor-pointer"
                 title="Remove Category"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           ))}
-          {settings.categories.length === 0 && (
-            <p className="text-gray-400 text-sm italic w-full text-center py-4">No categories added yet.</p>
-          )}
         </div>
       </div>
 
-      {/* MATERIALS CARD */}
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col h-full">
+      <div className="bg-white rounded-3xl shadow-xs border border-[#1C3A2F]/10 p-6 sm:p-8 flex flex-col">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-[#D0F1D8]/50 rounded-xl text-[#3A7045]">
-            <Tag className="w-6 h-6" />
+          <div className="p-3 bg-[#E4EFE9] rounded-2xl text-[#1C3A2F]">
+            <Tag className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Product Materials</h2>
-            <p className="text-sm text-gray-500">Manage sustainable materials list</p>
+            <h2 className="text-lg font-extrabold text-[#1C3A2F]">
+              Product Materials
+            </h2>
+            <p className="text-xs text-[#1C3A2F]/65">
+              Manage verified sustainable materials
+            </p>
           </div>
         </div>
 
-        <form onSubmit={handleAddMaterial} className="flex gap-2 mb-8">
-          <input 
-            type="text" 
-            placeholder="Add new material..." 
+        <form onSubmit={handleAddMaterial} className="flex gap-2 mb-6">
+          <input
+            type="text"
+            placeholder="Add new material..."
             value={newMaterial}
             onChange={(e) => setNewMaterial(e.target.value)}
-            className="flex-grow border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-[#6F9B69] transition-colors"
+            className="flex-grow border border-[#1C3A2F]/15 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#1C3A2F]"
           />
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={!newMaterial.trim()}
-            className="bg-[#6F9B69] text-white px-5 rounded-xl font-semibold hover:bg-[#5b8256] disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-1"
+            className="bg-[#C85A32] hover:bg-[#B04A25] text-white px-4 rounded-xl font-bold text-sm disabled:opacity-50 flex items-center gap-1 cursor-pointer"
           >
-            <Plus className="w-5 h-5" /> Add
+            <Plus className="w-4 h-4" /> Add
           </button>
         </form>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           {settings.materials.map((material) => (
-            <div key={material} className="flex items-center gap-2 bg-gray-50 border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-semibold shadow-sm animate-fade-in">
+            <div
+              key={material}
+              className="flex items-center gap-1.5 bg-[#F9F8F4] border border-[#1C3A2F]/12 text-[#1C3A2F] px-3.5 py-1.5 rounded-full text-xs font-bold"
+            >
               {material}
-              <button 
-                onClick={() => handleRemoveMaterial(material)} 
-                className="text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full p-0.5 transition-colors"
+              <button
+                type="button"
+                onClick={() => handleRemoveMaterial(material)}
+                className="text-[#1C3A2F]/50 hover:text-red-600 rounded-full p-0.5 cursor-pointer"
                 title="Remove Material"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           ))}
-          {settings.materials.length === 0 && (
-            <p className="text-gray-400 text-sm italic w-full text-center py-4">No materials added yet.</p>
-          )}
         </div>
       </div>
-
     </div>
   );
-} 
+}
