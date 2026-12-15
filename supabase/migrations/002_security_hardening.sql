@@ -89,7 +89,35 @@ CREATE POLICY "Admin manage subscriptions" ON public.subscriptions
   USING (public.is_admin_user())
   WITH CHECK (public.is_admin_user());
 
--- 6. Defense-in-depth: revoke anonymous access on private customer tables
+-- 6. Explicit least-privilege SQL GRANTs & defense-in-depth revocations
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+
+GRANT SELECT ON TABLE
+  public.categories,
+  public.products,
+  public.product_variants,
+  public.reviews,
+  public.blog_posts
+TO anon;
+
+GRANT SELECT ON TABLE
+  public.categories,
+  public.products,
+  public.product_variants,
+  public.orders,
+  public.order_items,
+  public.subscriptions,
+  public.blog_posts
+TO authenticated;
+
+GRANT SELECT, INSERT ON TABLE public.reviews TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.carts, public.cart_items TO authenticated;
+
+GRANT EXECUTE ON FUNCTION public.is_admin_user() TO anon, authenticated, service_role;
+
 REVOKE ALL ON TABLE
   public.carts,
   public.cart_items,

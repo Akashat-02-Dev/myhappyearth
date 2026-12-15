@@ -68,7 +68,14 @@ function formatSeedError(err: unknown): string {
     return "Supabase tables do not exist yet. Run supabase/migrations/001_initial_schema.sql and 002_security_hardening.sql in Supabase SQL Editor first.";
   }
 
-  if (/Invalid API key|JWT|permission denied|401|403/i.test(message)) {
+  if (
+    code === "42501" ||
+    /permission denied for (table|schema|relation|function)/i.test(message)
+  ) {
+    return `Database table permission error (${message}). Run the latest supabase/migrations/002_security_hardening.sql in Supabase SQL Editor to grant service_role and storefront privileges.`;
+  }
+
+  if (/Invalid API key|JWT|401|403/i.test(message)) {
     return `Supabase rejected server credentials (${message}). Verify SUPABASE_URL and SUPABASE_SECRET_KEY in Hostinger.`;
   }
 
