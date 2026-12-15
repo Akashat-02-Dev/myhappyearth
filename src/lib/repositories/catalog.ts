@@ -75,99 +75,14 @@ interface DbProductRow {
   product_variants?: DbVariantRow[];
 }
 
-function slugify(input: string): string {
-  return input
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
-}
-
-function parsePriceToCents(priceStr: string | undefined): number {
-  if (!priceStr) return 1995;
-  const match = String(priceStr).match(/[\d.]+/);
-  if (!match) return 1995;
-  const parsed = parseFloat(match[0]);
-  return Number.isFinite(parsed) ? Math.round(parsed * 100) : 1995;
-}
-
-import { personalCategories, commercialCategories } from "@/data/productsCategoriesData";
-
-const PERSONAL_CATEGORY_SET = new Set(personalCategories.map((c) => c.title.toLowerCase()));
-const COMMERCIAL_CATEGORY_SET = new Set(commercialCategories.map((c) => c.title.toLowerCase()));
-
-function inferChannel(categories: string[]): "personal" | "commercial" | "both" {
-  let hasPersonal = false;
-  let hasCommercial = false;
-  for (const cat of categories) {
-    const lower = cat.toLowerCase();
-    if (PERSONAL_CATEGORY_SET.has(lower)) hasPersonal = true;
-    if (COMMERCIAL_CATEGORY_SET.has(lower)) hasCommercial = true;
-  }
-  if (hasPersonal && hasCommercial) return "both";
-  if (hasCommercial) return "commercial";
-  return "personal";
-}
-
-function inferRoomTags(name: string, categories: string[], materials: string[]): string[] {
-  const haystack = `${name} ${categories.join(" ")} ${materials.join(" ")}`.toLowerCase();
-  const rooms: string[] = [];
-  if (/(tooth|brush|comb|soap|personal|bathroom|daily rituals|welcome suite|comfort|healing)/.test(haystack)) {
-    rooms.push("Bathroom");
-  }
-  if (/(bag|tote|bottle|sip|carry|cutlery|travel|straw|tumbler|cup|stay|gather)/.test(haystack)) {
-    rooms.push("On-the-Go");
-  }
-  if (/(kitchen|plate|bowl|dining|sponge|loofah|wrap|liner|table|tray|spoon|fork|knife)/.test(haystack) || rooms.length === 0) {
-    rooms.push("Kitchen");
-  }
-  return Array.from(new Set(rooms));
-}
-
-function inferEcoCertifications(materials: string[], name: string): EcoCertification[] {
-  const haystack = `${name} ${materials.join(" ")}`.toLowerCase();
-  const certs: EcoCertification[] = [];
-  if (/(compost|bagasse|areca|loofah|beeswax|paper|bio)/.test(haystack)) {
-    certs.push({
-      code: "AS 5810 / AS 4736",
-      label: "Compostable Plant-Based Basis",
-      standardBody: "Australian Composting Standards Scope",
-      docUrl: "/our-impact",
-    });
-  }
-  if (/(bamboo|wood|jute|cotton|paper)/.test(haystack)) {
-    certs.push({
-      code: "FSC 100%",
-      label: "Responsibly Sourced Plant Fibre",
-      standardBody: "Chain-of-Custody Timber & Bamboo",
-      docUrl: "/our-impact",
-    });
-  }
-  if (/(stainless|steel|glass)/.test(haystack)) {
-    certs.push({
-      code: "BPA-FREE",
-      label: "Food-Grade Reusable Material",
-      standardBody: "AS 2070 Food Contact Compliant",
-      docUrl: "/our-impact",
-    });
-  }
-  if (certs.length === 0) {
-    certs.push({
-      code: "Plastic-Free",
-      label: `Primary material: ${materials.join(", ") || "Natural Fibre"}`,
-      docUrl: "/our-impact",
-    });
-  }
-  return certs;
-}
-
-function sanitizeImageUrl(url: string | undefined): string {
-  if (!url || !url.trim()) return "/products/organic-living.jpg";
-  const trimmed = url.trim();
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("/")) {
-    return trimmed;
-  }
-  return `/product_images/${trimmed.split("/").pop()}`;
-}
+import {
+  inferChannel,
+  inferEcoCertifications,
+  inferRoomTags,
+  parsePriceToCents,
+  sanitizeProductImageUrl,
+  slugify,
+} from "@/lib/repositories/catalogUtils";
 
 function mapLegacyProductToRecord(p: LegacyProduct): ProductRecord {
   const id = p.id || slugify(p.name);
@@ -175,7 +90,7 @@ function mapLegacyProductToRecord(p: LegacyProduct): ProductRecord {
   const cats = p.categories?.length ? p.categories : p.category ? [p.category] : ["Kind Kitchen"];
   const mats = p.materials?.length ? p.materials : p.material ? [p.material] : ["Bamboo"];
   const rawImages = p.imageUrls?.length ? p.imageUrls : p.imageUrl ? [p.imageUrl] : [];
-  const images = rawImages.length > 0 ? rawImages.map(sanitizeImageUrl) : ["/products/organic-living.jpg"];
+  const images = rawImages.length > 0 ? rawImages.map(sanitizeProductImageUrl) : ["/products/organic-living.jpg"];
   const stockNum = typeof p.stock === "number" ? p.stock : 40;
   const channel = inferChannel(cats);
   const roomTags = inferRoomTags(p.name, cats, mats);
@@ -425,9 +340,9 @@ export async function fetchBlogPosts(): Promise<BlogPostRecord[]> {
         slug: b.slug,
         category: b.category,
         title: b.title,
-        heroImage: sanitizeImageUrl(b.heroImage),
+        heroImage: sanitizeProductImageUrl(b.heroImage),
         authorName: b.authorName,
-        authorImage: sanitizeImageUrl(b.authorImage),
+        authorImage: sanitizeProductImageUrl(b.authorImage),
         linkedinLink: b.linkedinLink,
         date: b.date,
         readTime: b.readTime,

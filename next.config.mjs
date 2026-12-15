@@ -5,15 +5,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  async rewrites() {
-    return [
-      {
-        source: '/product_images/:path*',
-        destination: 'https://your-hostinger-domain.com/product_images/:path*',
-      },
-    ];
-  },
-
   images: {
     dangerouslyAllowSVG: true,
     remotePatterns: [
@@ -43,7 +34,11 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'your-hostinger-domain.com',
+        hostname: 'myhappyearth.com.au',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.myhappyearth.com.au',
       },
     ],
   },

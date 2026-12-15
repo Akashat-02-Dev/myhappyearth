@@ -1,6 +1,7 @@
 // src/lib/security/adminAuth.ts
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 
 export const ADMIN_COOKIE_NAME = "mhe_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
@@ -166,4 +167,21 @@ export function getAdminCookieOptions() {
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   };
+}
+
+/**
+ * Shared guard for Admin API routes: enforces same-origin CSRF check on
+ * mutating methods and verifies the HttpOnly HMAC admin session cookie.
+ */
+export async function requireAdminRequest(
+  request: Request
+): Promise<NextResponse | null> {
+  if (!assertSameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
+  }
+  const session = await getVerifiedAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+  return null;
 }

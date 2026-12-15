@@ -3,7 +3,25 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import type { Product } from "@/data/shopData";
-import { Edit2, Trash2, Plus, X, Loader2, Link as LinkIcon, Search } from "lucide-react";
+import {
+  Edit2,
+  Trash2,
+  Plus,
+  X,
+  Loader2,
+  Link as LinkIcon,
+  Search,
+  Upload,
+  RefreshCw,
+  Database,
+} from "lucide-react";
+import { uploadAdminImage } from "./uploadAdminImage";
+
+interface AdminProduct extends Product {
+  slug?: string;
+  legacyFirebaseId?: string;
+  source?: "supabase" | "fallback";
+}
 
 const STANDARD_SIZES: string[] = [
   "XS",
@@ -23,7 +41,7 @@ const getSafeUrl = (url: string | null | undefined) => {
     return formattedUrl;
   }
   const fileName = formattedUrl.split("/").pop();
-  return `/product_images/${fileName}`;
+  return `/products/${fileName}`;
 };
 
 export default function ProductsTab({
@@ -31,16 +49,25 @@ export default function ProductsTab({
 }: {
   onUnauthorized?: () => void;
 }) {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<AdminProduct[]>([]);
+  const [catalogSource, setCatalogSource] = useState<"supabase" | "fallback">(
+    "supabase"
+  );
   const [categories, setCategories] = useState<string[]>([]);
   const [materials, setMaterials] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  const [formData, setFormData] = useState<Partial<Product>>({});
+  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(
+    null
+  );
+  const [formData, setFormData] = useState<Partial<AdminProduct>>({});
   const [imageUrls, setImageUrls] = useState<string[]>(["", "", ""]);
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -60,6 +87,9 @@ export default function ProductsTab({
       setCategories(settingsJson.settings?.categories || []);
       setMaterials(settingsJson.settings?.materials || []);
       setProducts(productsJson.products || []);
+      if (productsJson.source === "supabase" || productsJson.source === "fallback") {
+        setCatalogSource(productsJson.source);
+      }
     } finally {
       setLoading(false);
     }
@@ -86,6 +116,9 @@ export default function ProductsTab({
         setCategories(settingsJson.settings?.categories || []);
         setMaterials(settingsJson.settings?.materials || []);
         setProducts(productsJson.products || []);
+        if (productsJson.source === "supabase" || productsJson.source === "fallback") {
+          setCatalogSource(productsJson.source);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -112,8 +145,9 @@ export default function ProductsTab({
     }
   };
 
-  const openModal = (product: Product | null = null) => {
+  const openModal = (product: AdminProduct | null = null) => {
     setEditingProduct(product);
+    setUploadError(null);
 
     const initialMaterials = product?.materials?.length
       ? product.materials
@@ -169,6 +203,54 @@ export default function ProductsTab({
     setImageUrls(newUrls);
   };
 
+  const handleFileUpload = async (index: number, file: File | undefined) => {
+    if (!file) return;
+    setUploadError(null);
+    setUploadingIndex(index);
+    try {
+      const uploadedUrl = await uploadAdminImage(file, "products", onUnauthorized);
+      if (uploadedUrl) {
+        handleUrlChange(index, uploadedUrl);
+      }
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to upload product image."
+      );
+    } finally {
+      setUploadingIndex(null);
+    }
+  };
+
+  const handleSyncToSupabase = async () => {
+    setIsSyncing(true);
+    setSyncMessage(null);
+    try {
+      const res = await fetch("/api/admin/seed", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Sync failed");
+      }
+      const s = data.summary;
+      setSyncMessage(
+        `Synced ${s.seedProductsUpserted} seed + ${s.firebaseProductsMigrated} Firebase products (${s.variantsUpserted} variants), ${s.categoriesUpserted} categories, and ${s.blogsUpserted} blogs to Supabase.`
+      );
+      await fetchData();
+    } catch (err) {
+      setSyncMessage(
+        err instanceof Error ? err.message : "Error syncing catalog to Supabase."
+      );
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   const toggleArrayItem = (
     key: "materials" | "sizes" | "categories",
     item: string
@@ -191,6 +273,8 @@ export default function ProductsTab({
       const payload = {
         ...formData,
         id: editingProduct?.id,
+        slug: editingProduct?.slug,
+        legacyFirebaseId: editingProduct?.legacyFirebaseId,
         imageUrls: cleanedUrls,
         imageUrl: cleanedUrls[0] || "",
         material: formData.materials?.[0] || "",
@@ -244,11 +328,25 @@ export default function ProductsTab({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <h2 className="text-xl font-extrabold text-[#1C3A2F]">
-          Product Inventory ({filteredProducts.length})
-        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-xl font-extrabold text-[#1C3A2F]">
+            Product Inventory ({filteredProducts.length})
+          </h2>
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+              catalogSource === "supabase"
+                ? "bg-[#E4EFE9] text-[#1C3A2F]"
+                : "bg-amber-100 text-amber-900"
+            }`}
+          >
+            <Database className="w-3.5 h-3.5" />
+            {catalogSource === "supabase"
+              ? "Live Supabase DB"
+              : "Fallback / Unsynced"}
+          </span>
+        </div>
         <div className="flex flex-col sm:flex-row items-center w-full md:w-auto gap-3">
-          <div className="relative w-full sm:w-64 lg:w-80">
+          <div className="relative w-full sm:w-56 lg:w-72">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#1C3A2F]/45" />
             <input
               type="text"
@@ -260,6 +358,15 @@ export default function ProductsTab({
           </div>
           <button
             type="button"
+            disabled={isSyncing}
+            onClick={handleSyncToSupabase}
+            className="flex items-center gap-2 bg-[#E4EFE9] hover:bg-[#1C3A2F] hover:text-white text-[#1C3A2F] px-4 py-2.5 rounded-full font-bold text-sm transition shrink-0 disabled:opacity-60 cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 ${isSyncing ? "animate-spin" : ""}`} />
+            {isSyncing ? "Syncing..." : "Sync to Supabase"}
+          </button>
+          <button
+            type="button"
             onClick={() => openModal()}
             className="flex items-center gap-2 bg-[#C85A32] hover:bg-[#B04A25] text-white px-5 py-2.5 rounded-full font-bold text-sm transition shrink-0 cursor-pointer"
           >
@@ -267,6 +374,20 @@ export default function ProductsTab({
           </button>
         </div>
       </div>
+
+      {catalogSource === "fallback" && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span>
+            These products are currently served from fallback seed/Firebase data and are not yet stored in your Supabase <code>products</code> table. Click <strong>Sync to Supabase</strong> to populate the database.
+          </span>
+        </div>
+      )}
+
+      {syncMessage && (
+        <div className="p-4 rounded-2xl bg-[#E4EFE9] border border-[#1C3A2F]/15 text-[#1C3A2F] text-xs sm:text-sm font-medium">
+          {syncMessage}
+        </div>
+      )}
 
       <div className="bg-white rounded-3xl shadow-xs border border-[#1C3A2F]/10 overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[800px]">
@@ -387,8 +508,13 @@ export default function ProductsTab({
             >
               <div className="md:col-span-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#1C3A2F]/70 mb-2">
-                  Image URLs (HTTPS or /product_images/...)
+                  Product Images (Upload to Supabase Storage, HTTPS URL, or /products/...)
                 </label>
+                {uploadError && (
+                  <p className="text-xs font-semibold text-red-600 mb-2">
+                    {uploadError}
+                  </p>
+                )}
                 <div className="flex flex-col gap-3">
                   {[0, 1, 2].map((index) => (
                     <div
@@ -405,6 +531,25 @@ export default function ProductsTab({
                           className="w-full pl-9 pr-3 py-2 border border-[#1C3A2F]/15 rounded-xl text-sm outline-none focus:border-[#1C3A2F] bg-white"
                         />
                       </div>
+                      <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#1C3A2F]/15 text-xs font-bold text-[#1C3A2F] hover:bg-[#E4EFE9] cursor-pointer shrink-0">
+                        {uploadingIndex === index ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="w-3.5 h-3.5" />
+                        )}
+                        {uploadingIndex === index ? "Uploading..." : "Upload"}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/avif"
+                          disabled={uploadingIndex !== null}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            void handleFileUpload(index, file);
+                          }}
+                          className="sr-only"
+                        />
+                      </label>
                       <div className="w-11 h-11 rounded-xl bg-white overflow-hidden flex-shrink-0 border border-[#1C3A2F]/10">
                         <img
                           src={getSafeUrl(imageUrls[index])}

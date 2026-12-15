@@ -3,7 +3,8 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import type { BlogPost } from "@/data/blogData";
-import { Edit2, Trash2, Plus, X, Loader2 } from "lucide-react";
+import { Edit2, Trash2, Plus, X, Loader2, Upload } from "lucide-react";
+import { uploadAdminImage } from "./uploadAdminImage";
 
 export default function BlogTab({
   onUnauthorized,
@@ -26,6 +27,7 @@ export default function BlogTab({
   });
 
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingHero, setIsUploadingHero] = useState(false);
 
   const fetchPosts = useCallback(async () => {
     setLoading(true);
@@ -281,17 +283,57 @@ export default function BlogTab({
               </div>
               <div className="md:col-span-2">
                 <label className="block text-xs font-bold uppercase text-[#1C3A2F]/70 mb-1">
-                  Hero Image URL
+                  Hero Image URL or Upload
                 </label>
-                <input
-                  required
-                  type="text"
-                  value={formData.heroImage}
-                  onChange={(e) =>
-                    setFormData({ ...formData, heroImage: e.target.value })
-                  }
-                  className="w-full border border-[#1C3A2F]/15 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#1C3A2F]"
-                />
+                <div className="flex gap-2.5 items-center">
+                  <input
+                    required
+                    type="text"
+                    value={formData.heroImage}
+                    onChange={(e) =>
+                      setFormData({ ...formData, heroImage: e.target.value })
+                    }
+                    className="w-full border border-[#1C3A2F]/15 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#1C3A2F]"
+                  />
+                  <label className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F9F8F4] border border-[#1C3A2F]/15 text-xs font-bold text-[#1C3A2F] hover:bg-[#E4EFE9] cursor-pointer shrink-0">
+                    {isUploadingHero ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    {isUploadingHero ? "Uploading..." : "Upload"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      disabled={isUploadingHero}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!file) return;
+                        setIsUploadingHero(true);
+                        try {
+                          const url = await uploadAdminImage(
+                            file,
+                            "blogs",
+                            onUnauthorized
+                          );
+                          if (url) {
+                            setFormData((prev) => ({ ...prev, heroImage: url }));
+                          }
+                        } catch (err) {
+                          alert(
+                            err instanceof Error
+                              ? err.message
+                              : "Failed to upload image."
+                          );
+                        } finally {
+                          setIsUploadingHero(false);
+                        }
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
               </div>
               <div className="md:col-span-2">
                 <label className="block text-xs font-bold uppercase text-[#1C3A2F]/70 mb-1">
