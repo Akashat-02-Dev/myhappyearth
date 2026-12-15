@@ -31,6 +31,7 @@ export const generateSlug = (text: string) => {
 
 // 2. Fetch All Posts (For the main blog page)
 export async function getBlogPosts(): Promise<BlogPost[]> {
+  if (!db) return [];
   try {
     const q = query(collection(db, COLLECTION_NAME), orderBy("date", "desc"));
     const querySnapshot = await getDocs(q);
@@ -61,6 +62,7 @@ export async function getRelatedPosts(currentSlug: string): Promise<BlogPost[]> 
 // --- ADMIN CRUD OPERATIONS ---
 
 export async function addBlogPost(post: Omit<BlogPost, 'id'>) {
+  if (!db) throw new Error("Firebase is not configured.");
   try {
     const docRef = await addDoc(collection(db, COLLECTION_NAME), post);
     return docRef.id;
@@ -71,6 +73,7 @@ export async function addBlogPost(post: Omit<BlogPost, 'id'>) {
 }
 
 export async function updateBlogPost(id: string, updatedPost: Partial<BlogPost>) {
+  if (!db) throw new Error("Firebase is not configured.");
   try {
     const docRef = doc(db, COLLECTION_NAME, id);
     await updateDoc(docRef, updatedPost);
@@ -81,6 +84,7 @@ export async function updateBlogPost(id: string, updatedPost: Partial<BlogPost>)
 }
 
 export async function deleteBlogPost(id: string) {
+  if (!db) throw new Error("Firebase is not configured.");
   try {
     const docRef = doc(db, COLLECTION_NAME, id);
     await deleteDoc(docRef);

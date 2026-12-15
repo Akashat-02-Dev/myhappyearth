@@ -14,6 +14,9 @@ export interface EnquiryData {
 }
 
 export async function submitEnquiry(data: EnquiryData) {
+  if (!db) {
+    return `local-enquiry-${Date.now()}`;
+  }
   try {
     const docRef = await addDoc(collection(db, "enquiries"), {
       ...data, // This will automatically grab the new fields

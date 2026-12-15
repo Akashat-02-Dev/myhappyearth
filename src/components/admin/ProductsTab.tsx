@@ -66,6 +66,7 @@ export default function ProductsTab({
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -224,6 +225,7 @@ export default function ProductsTab({
   const handleSyncToSupabase = async () => {
     setIsSyncing(true);
     setSyncMessage(null);
+    setSyncError(null);
     try {
       const res = await fetch("/api/admin/seed", {
         method: "POST",
@@ -243,7 +245,7 @@ export default function ProductsTab({
       );
       await fetchData();
     } catch (err) {
-      setSyncMessage(
+      setSyncError(
         err instanceof Error ? err.message : "Error syncing catalog to Supabase."
       );
     } finally {
@@ -386,6 +388,12 @@ export default function ProductsTab({
       {syncMessage && (
         <div className="p-4 rounded-2xl bg-[#E4EFE9] border border-[#1C3A2F]/15 text-[#1C3A2F] text-xs sm:text-sm font-medium">
           {syncMessage}
+        </div>
+      )}
+
+      {syncError && (
+        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm font-medium">
+          {syncError}
         </div>
       )}
 

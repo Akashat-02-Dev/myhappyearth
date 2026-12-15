@@ -27,6 +27,16 @@ export interface CatalogSyncSummary {
   blogsUpserted: number;
 }
 
+function toIsoDateOnly(input: unknown): string {
+  const fallback = new Date().toISOString().slice(0, 10);
+  if (typeof input !== "string" || !input.trim()) return fallback;
+  const trimmed = input.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return fallback;
+  return parsed.toISOString().slice(0, 10);
+}
+
 /**
  * Idempotently syncs SEED_CATEGORIES, SEED_PRODUCTS (+ variants), optional
  * Firebase legacy products/blogs, SEED_REVIEWS, and SEED_BLOG_POSTS into Supabase.
@@ -132,9 +142,11 @@ export async function syncCatalogToSupabase(
 
   if (includeFirebase && isFirebaseConfigured()) {
     try {
-      const [fbProducts, fbBlogs] = await Promise.all([
-        getFirebaseProducts(),
-        getFirebaseBlogPosts(),
+      const [fbProducts, fbBlogs] = await Promise.race([
+        Promise.all([getFirebaseProducts(), getFirebaseBlogPosts()]),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("Firebase read timeout")), 5000)
+        ),
       ]);
       firebaseBlogs = fbBlogs as unknown as Array<Record<string, unknown>>;
 
@@ -180,7 +192,7 @@ export async function syncCatalogToSupabase(
               sizes: raw.sizes || [],
               room_tags: inferRoomTags(raw.name, cats, mats),
               eco_certifications: inferEcoCertifications(mats, raw.name),
-              avg_rating: Number(raw.rating || 4.8),
+              avg_rating: Math.min(5, Math.max(0, Number(raw.rating) || 4.8)),
               is_active: true,
             },
             { onConflict: "legacy_firebase_id" }
@@ -190,7 +202,10 @@ export async function syncCatalogToSupabase(
 
         if (migErr) throw migErr;
 
-        const stockTotal = typeof raw.stock === "number" ? raw.stock : 40;
+        const stockTotal =
+          typeof raw.stock === "number" && Number.isFinite(raw.stock)
+            ? Math.max(0, Math.round(raw.stock))
+            : 40;
         const { error: migVarErr } = await supabase
           .from("product_variants")
           .upsert(
@@ -247,36 +262,47 @@ export async function syncCatalogToSupabase(
     }
   }
 
-  // 5. Upsert blog posts (seed + legacy Firebase blogs)
-  const combinedBlogs = [
+  // 5. Upsert blog posts (seed + legacy Firebase blogs), deduplicated by slug
+  const rawCombinedBlogs = [
     ...SEED_BLOG_POSTS.map((b) => ({
       slug: b.slug,
+      legacy_firebase_id: null as string | null,
       category: b.category,
       title: b.title,
       hero_image: b.heroImage,
       author_name: b.authorName,
       author_image: b.authorImage,
       linkedin_link: b.linkedinLink ?? null,
-      published_date: b.date,
+      published_date: toIsoDateOnly(b.date),
       read_time: b.readTime,
       sections: b.sections,
       is_published: true,
     })),
-    ...firebaseBlogs.map((b) => ({
-      slug: String(b.slug || slugify(String(b.title || b.id))),
-      legacy_firebase_id: String(b.id),
+    ...firebaseBlogs.map((b, idx) => ({
+      slug:
+        String(b.slug || slugify(String(b.title || `post-${idx}`))) ||
+        `post-${idx}`,
+      legacy_firebase_id: b.id ? String(b.id) : null,
       category: String(b.category || "Circular Living"),
       title: String(b.title || "Journal Article"),
       hero_image: b.heroImage ? String(b.heroImage) : null,
       author_name: String(b.authorName || "My Happy Earth"),
       author_image: b.authorImage ? String(b.authorImage) : null,
       linkedin_link: b.linkedinLink ? String(b.linkedinLink) : null,
-      published_date: String(b.date || new Date().toISOString().slice(0, 10)),
+      published_date: toIsoDateOnly(b.date),
       read_time: String(b.readTime || "4 min read"),
       sections: Array.isArray(b.sections) ? b.sections : [],
       is_published: true,
     })),
   ];
+
+  const uniqueBlogsBySlug = new Map<string, (typeof rawCombinedBlogs)[number]>();
+  for (const post of rawCombinedBlogs) {
+    if (!uniqueBlogsBySlug.has(post.slug)) {
+      uniqueBlogsBySlug.set(post.slug, post);
+    }
+  }
+  const combinedBlogs = Array.from(uniqueBlogsBySlug.values());
 
   const { error: blogErr } = await supabase
     .from("blog_posts")

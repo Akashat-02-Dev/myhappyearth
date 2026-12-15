@@ -10,6 +10,9 @@ export interface ContactInquiry {
 }
 
 export async function submitContactInquiry(data: ContactInquiry) {
+  if (!db) {
+    return `local-contact-${Date.now()}`;
+  }
   try {
     // This creates a new collection called "contact_inquiries" in your Firebase database
     const docRef = await addDoc(collection(db, "contact_inquiries"), {

@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
 };
 
 export async function getShopSettings(): Promise<ShopSettings> {
+  if (!db) return DEFAULT_SETTINGS;
   try {
     const docRef = doc(db, "settings", SETTINGS_DOC_ID);
     const docSnap = await getDoc(docRef);
@@ -40,6 +41,7 @@ export async function getShopSettings(): Promise<ShopSettings> {
 }
 
 export async function saveShopSettings(settings: ShopSettings): Promise<void> {
+  if (!db) return;
   try {
     const docRef = doc(db, "settings", SETTINGS_DOC_ID);
     await setDoc(docRef, settings);

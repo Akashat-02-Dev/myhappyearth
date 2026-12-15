@@ -49,6 +49,32 @@ export async function GET(request: Request) {
   }
 }
 
+function formatSeedError(err: unknown): string {
+  const e = err as {
+    message?: string;
+    code?: string;
+    hint?: string;
+    details?: string;
+  } | null;
+
+  const message = e?.message || (err instanceof Error ? err.message : "Unknown error");
+  const code = e?.code || "";
+
+  if (
+    code === "42P01" ||
+    code === "PGRST205" ||
+    /does not exist|Could not find the table/i.test(message)
+  ) {
+    return "Supabase tables do not exist yet. Run supabase/migrations/001_initial_schema.sql and 002_security_hardening.sql in Supabase SQL Editor first.";
+  }
+
+  if (/Invalid API key|JWT|permission denied|401|403/i.test(message)) {
+    return `Supabase rejected server credentials (${message}). Verify SUPABASE_URL and SUPABASE_SECRET_KEY in Hostinger.`;
+  }
+
+  return `Sync failed: ${message}${code ? ` (${code})` : ""}${e?.hint ? ` — ${e.hint}` : ""}`;
+}
+
 export async function POST(request: Request) {
   const denied = await requireAdminRequest(request);
   if (denied) return denied;
@@ -58,7 +84,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Supabase secret key is not configured on the server. Set SUPABASE_SECRET_KEY first.",
+          "Supabase secret key is not configured on the server. Set SUPABASE_URL and SUPABASE_SECRET_KEY first.",
       },
       { status: 503 }
     );
@@ -69,18 +95,22 @@ export async function POST(request: Request) {
       includeFirebase: true,
     });
 
-    revalidatePath("/");
-    revalidatePath("/products/shop");
-    revalidatePath("/products/bundle");
-    revalidatePath("/products/personal");
-    revalidatePath("/products/commercial");
-    revalidatePath("/impact");
+    try {
+      revalidatePath("/");
+      revalidatePath("/products/shop");
+      revalidatePath("/products/bundle");
+      revalidatePath("/products/personal");
+      revalidatePath("/products/commercial");
+      revalidatePath("/impact");
+    } catch {
+      // Non-fatal if revalidation runs outside request cache scope
+    }
 
     return NextResponse.json({ synced: true, summary });
   } catch (error) {
     console.error("POST /api/admin/seed failed:", error);
     return NextResponse.json(
-      { error: "Failed to sync catalog to Supabase." },
+      { error: formatSeedError(error) },
       { status: 500 }
     );
   }

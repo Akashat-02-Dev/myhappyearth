@@ -22,6 +22,7 @@ export interface Product {
 const COLLECTION_NAME = "products";
 
 export async function getProducts(): Promise<Product[]> {
+  if (!db) return [];
   try {
     const querySnapshot = await getDocs(collection(db, COLLECTION_NAME));
     return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
@@ -32,6 +33,7 @@ export async function getProducts(): Promise<Product[]> {
 }
 
 export async function addProduct(product: Omit<Product, 'id'>) {
+  if (!db) throw new Error("Firebase is not configured.");
   try {
     const docRef = await addDoc(collection(db, COLLECTION_NAME), product);
     return docRef.id;
@@ -42,6 +44,7 @@ export async function addProduct(product: Omit<Product, 'id'>) {
 }
 
 export async function updateProduct(id: string, updatedProduct: Partial<Product>) {
+  if (!db) throw new Error("Firebase is not configured.");
   try {
     const docRef = doc(db, COLLECTION_NAME, id);
     await updateDoc(docRef, updatedProduct);
@@ -52,6 +55,7 @@ export async function updateProduct(id: string, updatedProduct: Partial<Product>
 }
 
 export async function deleteProduct(id: string) {
+  if (!db) throw new Error("Firebase is not configured.");
   try {
     const docRef = doc(db, COLLECTION_NAME, id);
     await deleteDoc(docRef);
