@@ -1,7 +1,7 @@
 // src/app/order/[id]/page.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -42,26 +42,39 @@ interface StoredOrder {
   createdAt: string;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function OrderThankYouPage() {
   const params = useParams();
   const orderId = Array.isArray(params.id) ? params.id[0] : params.id || "MHE-2026-00481";
   const addItem = useCartStore((s) => s.addItem);
 
-  const [order, setOrder] = useState<StoredOrder | null>(null);
+  const getOrderSnapshot = useCallback(() => {
+    try {
+      return localStorage.getItem(`mhe-order-${orderId}`);
+    } catch {
+      return null;
+    }
+  }, [orderId]);
+
+  const rawOrder = useSyncExternalStore(
+    emptySubscribe,
+    getOrderSnapshot,
+    () => null
+  );
+
+  const order = useMemo<StoredOrder | null>(() => {
+    if (!rawOrder) return null;
+    try {
+      return JSON.parse(rawOrder) as StoredOrder;
+    } catch {
+      return null;
+    }
+  }, [rawOrder]);
+
   const [secondsLeft, setSecondsLeft] = useState(600); // 10-minute post-purchase timer
   const [upsellClaimed, setUpsellClaimed] = useState(false);
   const [copiedReferral, setCopiedReferral] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(`mhe-order-${orderId}`);
-      if (raw) {
-        setOrder(JSON.parse(raw) as StoredOrder);
-      }
-    } catch {
-      // ignore
-    }
-  }, [orderId]);
 
   useEffect(() => {
     const timer = setInterval(() => {

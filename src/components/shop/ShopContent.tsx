@@ -1,7 +1,7 @@
 // src/components/shop/ShopContent.tsx
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Sparkles, PackagePlus } from "lucide-react";
@@ -23,25 +23,36 @@ export default function ShopContent({
   const searchParams = useSearchParams();
   const openQuiz = useCartStore((s) => s.openQuiz);
 
+  const paramsKey = `${searchParams.get("category") ?? ""}|${searchParams.get("path") ?? ""}`;
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState(
-    searchParams.get("category") || "All"
-  );
-  const [currentPath, setCurrentPath] = useState(
-    searchParams.get("path") || "personal"
-  );
+  const [categoryOverride, setCategoryOverride] = useState<{
+    key: string;
+    value: string;
+  } | null>(null);
+  const [pathOverride, setPathOverride] = useState<{
+    key: string;
+    value: string;
+  } | null>(null);
+
+  const selectedCategory =
+    categoryOverride?.key === paramsKey
+      ? categoryOverride.value
+      : searchParams.get("category") || "All";
+  const currentPath =
+    pathOverride?.key === paramsKey
+      ? pathOverride.value
+      : searchParams.get("path") || "personal";
+
+  const setSelectedCategory = (value: string) =>
+    setCategoryOverride({ key: paramsKey, value });
+  const setCurrentPath = (value: string) =>
+    setPathOverride({ key: paramsKey, value });
+
   const [sortOption, setSortOption] = useState("best_seller");
   const [maxPrice, setMaxPrice] = useState(120);
   const [selectedRoom, setSelectedRoom] = useState("All");
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
   const [selectedCerts, setSelectedCerts] = useState<string[]>([]);
-
-  useEffect(() => {
-    const cat = searchParams.get("category");
-    const path = searchParams.get("path");
-    if (cat) setSelectedCategory(cat);
-    if (path) setCurrentPath(path);
-  }, [searchParams]);
 
   const headerCategories = useMemo(() => {
     const scoped = initialCategories.filter((c) =>

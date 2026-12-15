@@ -1,7 +1,7 @@
 // src/components/cart/CartDrawer.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
@@ -68,6 +68,8 @@ const IMPULSE_UPSELLS: AddCartItemPayload[] = [
   },
 ];
 
+const emptySubscribe = () => () => {};
+
 export default function CartDrawer() {
   const {
     items,
@@ -82,17 +84,17 @@ export default function CartDrawer() {
     openQuiz,
   } = useCartStore();
 
-  const [mounted, setMounted] = useState(false);
-  const [showCelebration, setShowCelebration] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const [dismissedPulse, setDismissedPulse] = useState(0);
+  const showCelebration =
+    celebrationPulseCount > 0 && dismissedPulse < celebrationPulseCount;
 
   useEffect(() => {
     if (celebrationPulseCount > 0) {
-      setShowCelebration(true);
-      const t = setTimeout(() => setShowCelebration(false), 1800);
+      const t = setTimeout(
+        () => setDismissedPulse(celebrationPulseCount),
+        1800
+      );
       return () => clearTimeout(t);
     }
   }, [celebrationPulseCount]);

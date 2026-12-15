@@ -1,7 +1,7 @@
 // src/components/enquiry/EnquiryForm.tsx
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation'; // <-- Added useRouter
 import FormInput from '@/components/ui/FormInput';
 import FormTextarea from '@/components/ui/FormTextarea';
@@ -19,17 +19,13 @@ export default function EnquiryForm() {
     lastName: '', 
     email: '', 
     phone: '', 
-    reference: '', 
+    reference: null as string | null, 
     message: ''
   });
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-
-  useEffect(() => {
-    if (productParam) {
-      setFormData(prev => ({ ...prev, reference: `Product Enquiry: ${productParam}` }));
-    }
-  }, [productParam]);
+  const referenceValue =
+    formData.reference ?? (productParam ? `Product Enquiry: ${productParam}` : '');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -46,13 +42,13 @@ export default function EnquiryForm() {
       const res = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, reference: referenceValue }),
       });
       if (!res.ok) throw new Error('Submission rejected');
       setStatus('success');
       setFormData({ 
         enquiryType: 'Individual', companyName: '', firstName: '', 
-        lastName: '', email: '', phone: '', reference: '', message: '' 
+        lastName: '', email: '', phone: '', reference: null, message: '' 
       });
     } catch {
       setStatus('error');
@@ -152,7 +148,7 @@ export default function EnquiryForm() {
       <FormInput 
         label="Product or Order Reference" 
         name="reference" 
-        value={formData.reference} 
+        value={referenceValue} 
         onChange={handleChange} 
         placeholder="e.g. Bamboo Toothbrush / Order #1234" 
       />

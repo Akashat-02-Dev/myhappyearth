@@ -265,7 +265,7 @@ export const useCartStore = create<CartStoreState>()(
         const isQuizKit = Boolean(options?.isQuizKit);
         const openDrawer = options?.openDrawer ?? true;
 
-        let nextItems = [...get().items];
+        const nextItems = [...get().items];
         for (const payload of payloads) {
           const purchaseType: PurchaseType = payload.purchaseType || "one_time";
           const intervalWeeks =

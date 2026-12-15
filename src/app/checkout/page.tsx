@@ -1,7 +1,7 @@
 // src/app/checkout/page.tsx
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -100,6 +100,16 @@ function StripePaymentForm({
   );
 }
 
+const emptySubscribe = () => () => {};
+
+function getPreferredMethodSnapshot(): string | null {
+  try {
+    return new URLSearchParams(window.location.search).get("method");
+  } catch {
+    return null;
+  }
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
   const {
@@ -110,7 +120,7 @@ export default function CheckoutPage() {
     clearCart,
   } = useCartStore();
 
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [fullName, setFullName] = useState("");
   const [street, setStreet] = useState("");
   const [suburb, setSuburb] = useState("");
@@ -139,13 +149,11 @@ export default function CheckoutPage() {
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [creatingIntent, setCreatingIntent] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [preferredMethod, setPreferredMethod] = useState<string | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-    const params = new URLSearchParams(window.location.search);
-    setPreferredMethod(params.get("method"));
-  }, []);
+  const preferredMethod = useSyncExternalStore(
+    emptySubscribe,
+    getPreferredMethodSnapshot,
+    () => null
+  );
 
   const summary = useMemo(
     () => computeCartSummary(items, quizKitDiscountApplied),

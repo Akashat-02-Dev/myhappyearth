@@ -1,7 +1,7 @@
 // src/app/account/page.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Package,
@@ -28,8 +28,22 @@ interface DemoSubscription {
   nextDate: string;
 }
 
+const emptySubscribe = () => () => {};
+
+function getLastOrderNumberSnapshot(): string {
+  try {
+    return localStorage.getItem("mhe-last-order-number") || "MHE-2026-00481";
+  } catch {
+    return "MHE-2026-00481";
+  }
+}
+
 export default function AccountPortalPage() {
-  const [lastOrderNumber, setLastOrderNumber] = useState("MHE-2026-00481");
+  const lastOrderNumber = useSyncExternalStore(
+    emptySubscribe,
+    getLastOrderNumberSnapshot,
+    () => "MHE-2026-00481"
+  );
   const [copied, setCopied] = useState(false);
 
   const [subscriptions, setSubscriptions] = useState<DemoSubscription[]>([
@@ -52,15 +66,6 @@ export default function AccountPortalPage() {
       nextDate: "2027-02-04",
     },
   ]);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("mhe-last-order-number");
-      if (saved) setLastOrderNumber(saved);
-    } catch {
-      // ignore
-    }
-  }, []);
 
   const toggleStatus = (id: string) => {
     setSubscriptions((prev) =>

@@ -43,8 +43,25 @@ export default function BlogTab({
   }, [onUnauthorized]);
 
   useEffect(() => {
-    fetchPosts();
-  }, [fetchPosts]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/blogs", { credentials: "include" });
+        if (cancelled) return;
+        if (res.status === 401) {
+          onUnauthorized?.();
+          return;
+        }
+        const data = await res.json();
+        if (!cancelled) setPosts(data.posts || []);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [onUnauthorized]);
 
   const handleDelete = async (id: string | undefined) => {
     if (!id) return;

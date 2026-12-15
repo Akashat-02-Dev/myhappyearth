@@ -66,8 +66,34 @@ export default function ProductsTab({
   }, [onUnauthorized]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const [settingsRes, productsRes] = await Promise.all([
+          fetch("/api/admin/settings", { credentials: "include" }),
+          fetch("/api/admin/products", { credentials: "include" }),
+        ]);
+        if (cancelled) return;
+        if (settingsRes.status === 401 || productsRes.status === 401) {
+          onUnauthorized?.();
+          return;
+        }
+        const [settingsJson, productsJson] = await Promise.all([
+          settingsRes.json(),
+          productsRes.json(),
+        ]);
+        if (cancelled) return;
+        setCategories(settingsJson.settings?.categories || []);
+        setMaterials(settingsJson.settings?.materials || []);
+        setProducts(productsJson.products || []);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [onUnauthorized]);
 
   const handleDelete = async (id: string | undefined) => {
     if (!id) return;

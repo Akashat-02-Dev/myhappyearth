@@ -36,7 +36,7 @@ const getSafeImageSrc = (src: string | undefined | null, fallback: string) => {
     try {
       new URL(cleanSrc); // Test if it's a valid URL
       return cleanSrc;
-    } catch (e) {
+    } catch {
       return fallback;
     }
   }

@@ -15,7 +15,7 @@ const getSafeImageSrc = (src: string | undefined | null, fallback: string) => {
   const cleanSrc = src.trim();
   if (cleanSrc.startsWith('/')) return cleanSrc;
   if (cleanSrc.startsWith('http://') || cleanSrc.startsWith('https://')) {
-    try { new URL(cleanSrc); return cleanSrc; } catch (e) { return fallback; }
+    try { new URL(cleanSrc); return cleanSrc; } catch { return fallback; }
   }
   return fallback;
 };

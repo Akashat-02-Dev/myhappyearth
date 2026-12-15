@@ -2,11 +2,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Menu, X, ShoppingBag, Sparkles, User } from "lucide-react";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import { useCartStore, computeCartSummary } from "@/store/useCartStore";
+
+const emptySubscribe = () => () => {};
 
 export default function Navbar({
   invert = false,
@@ -21,14 +23,10 @@ export default function Navbar({
 }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const { items, quizKitDiscountApplied, openCart, openQuiz } = useCartStore();
   const summary = computeCartSummary(items, quizKitDiscountApplied);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => {

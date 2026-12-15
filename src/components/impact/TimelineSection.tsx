@@ -66,7 +66,7 @@ export default function TimelineSection() {
             </h2>
             
             <p className="text-lg md:text-xl text-earth-deep/70 font-medium leading-relaxed mb-8">
-              Sustainability isn't just an end goal; it's woven into every single step of our process. From the soil, back to the soil.
+              Sustainability isn&apos;t just an end goal; it&apos;s woven into every single step of our process. From the soil, back to the soil.
             </p>
             
             <div className="hidden lg:block w-20 h-1 bg-earth-sage/50 rounded-full mt-4"></div>

@@ -41,11 +41,16 @@ export default function DispatchCountdown({
   const [remaining, setRemaining] = useState("3h 14m");
 
   useEffect(() => {
-    setRemaining(computeCutoffCountdown());
+    const initial = setTimeout(() => {
+      setRemaining(computeCutoffCountdown());
+    }, 0);
     const id = setInterval(() => {
       setRemaining(computeCutoffCountdown());
     }, 30000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(id);
+    };
   }, []);
 
   const showSydLow = stockSydney > 0 && stockSydney <= lowStockThreshold;

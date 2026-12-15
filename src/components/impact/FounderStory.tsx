@@ -27,7 +27,7 @@ export default function FounderStory() {
             <div className="lg:w-1/3 flex flex-col items-start pt-4">
               <div className="inline-block bg-earth-sage/10 px-4 py-2 rounded-full border border-earth-sage/20 mb-6">
                 <span className="font-sans font-bold text-earth-forest tracking-widest uppercase text-xs md:text-sm">
-                  Founder's Note
+                  Founder&apos;s Note
                 </span>
               </div>
               
@@ -44,7 +44,7 @@ export default function FounderStory() {
                 
                 {/* Lead-in paragraph with a distinct editorial style */}
                 <p className="text-xl md:text-2xl font-serif text-earth-deep leading-relaxed">
-                  In 2022, I was standing in a Sydney warehouse looking at 50 "eco-friendly" packaging samples. The supplier promised all of them were sustainable. When I tested them in an independent lab, 47 failed their own claims.
+                  In 2022, I was standing in a Sydney warehouse looking at 50 &ldquo;eco-friendly&rdquo; packaging samples. The supplier promised all of them were sustainable. When I tested them in an independent lab, 47 failed their own claims.
                 </p>
                 
                 <p>
@@ -52,7 +52,7 @@ export default function FounderStory() {
                 </p>
                 
                 <p>
-                  Three years later, we've grown to a team, serving 3,500+ businesses. But the founding principle hasn't changed: <strong className="text-earth-deep font-extrabold border-b-2 border-earth-sage/30 pb-0.5">If we can't verify it, we don't sell it.</strong>
+                  Three years later, we&apos;ve grown to a team, serving 3,500+ businesses. But the founding principle hasn&apos;t changed: <strong className="text-earth-deep font-extrabold border-b-2 border-earth-sage/30 pb-0.5">If we can&apos;t verify it, we don&apos;t sell it.</strong>
                 </p>
               </div>
 
