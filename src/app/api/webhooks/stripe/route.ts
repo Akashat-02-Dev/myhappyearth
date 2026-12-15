@@ -4,6 +4,7 @@ import type Stripe from "stripe";
 import { getStripeServerClient } from "@/lib/stripe";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { isStripeWebhookConfigured } from "@/lib/env";
+import { isValidUuid } from "@/lib/security/sanitize";
 
 async function handlePaymentSucceeded(paymentIntent: Stripe.PaymentIntent) {
   const supabase = getSupabaseAdminClient();
@@ -34,13 +35,22 @@ async function handlePaymentSucceeded(paymentIntent: Stripe.PaymentIntent) {
 
   const rawItems = paymentIntent.metadata?.items_json;
   if (rawItems) {
-    const parsed = JSON.parse(rawItems) as Array<{ v: string; q: number }>;
-    for (const item of parsed) {
-      await supabase.rpc("decrement_variant_stock", {
-        p_variant_id: item.v,
-        p_warehouse: warehouse,
-        p_qty: item.q,
-      });
+    try {
+      const parsed = JSON.parse(rawItems) as Array<{ v?: unknown; q?: unknown }>;
+      if (Array.isArray(parsed)) {
+        for (const item of parsed.slice(0, 50)) {
+          const qty = Math.min(99, Math.max(0, Math.round(Number(item?.q) || 0)));
+          if (isValidUuid(item?.v) && qty > 0) {
+            await supabase.rpc("decrement_variant_stock", {
+              p_variant_id: item.v.trim(),
+              p_warehouse: warehouse === "BNE_QLD_4207" ? "BNE_QLD_4207" : "SYD_NSW_2120",
+              p_qty: qty,
+            });
+          }
+        }
+      }
+    } catch {
+      console.error("Invalid items_json metadata on PaymentIntent:", paymentIntent.id);
     }
   }
 }

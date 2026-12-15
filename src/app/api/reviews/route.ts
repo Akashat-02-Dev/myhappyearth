@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
-import { sanitizeSafeUrl, sanitizeText } from "@/lib/security/sanitize";
+import { isValidUuid, sanitizeSafeUrl, sanitizeText } from "@/lib/security/sanitize";
 
 interface ReviewSubmissionBody {
   productId: string;
@@ -46,8 +46,8 @@ export async function POST(request: Request) {
     const clampedRating = Math.min(5, Math.max(1, Math.round(Number(payload.rating) || 5)));
     const supabase = getSupabaseAdminClient();
 
-    if (supabase) {
-      await supabase.from("reviews").insert({
+    if (supabase && isValidUuid(productId)) {
+      const { error: insertError } = await supabase.from("reviews").insert({
         product_id: productId,
         author_name: authorName,
         suburb_state: suburbState,
@@ -57,6 +57,9 @@ export async function POST(request: Request) {
         is_verified_buyer: false,
         is_approved: false,
       });
+      if (insertError) {
+        console.error("Supabase review insert warning:", insertError.message);
+      }
     }
 
     return NextResponse.json({

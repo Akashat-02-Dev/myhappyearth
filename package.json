@@ -18,6 +18,8 @@
   "dependencies": {
     "@stripe/react-stripe-js": "^8.0.0",
     "@stripe/stripe-js": "^10.5.0",
+    "@supabase/server": "^1.10.0",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "firebase": "^12.19.0",
     "framer-motion": "^15.0.2",

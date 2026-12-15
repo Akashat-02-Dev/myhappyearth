@@ -1,5 +1,6 @@
 // src/proxy.ts
 import { NextResponse, type NextRequest } from "next/server";
+import { updateSupabaseSession } from "@/lib/supabase/middleware";
 
 const ADMIN_COOKIE_NAME = "mhe_admin_session";
 
@@ -36,7 +37,7 @@ function buildSecurityHeaders(): Record<string, string> {
   return headers;
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Early gate for protected admin API routes (full HMAC verification runs inside each route)
@@ -57,7 +58,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  const response = NextResponse.next();
+  const response = await updateSupabaseSession(request);
   for (const [k, v] of Object.entries(buildSecurityHeaders())) {
     response.headers.set(k, v);
   }

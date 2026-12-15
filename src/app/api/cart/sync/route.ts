@@ -4,7 +4,7 @@ import { fetchProducts } from "@/lib/repositories/catalog";
 import { calculateCheckoutTotals } from "@/lib/checkout/pricing";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
-import { isValidEmail, sanitizeText } from "@/lib/security/sanitize";
+import { isValidEmail, isValidUuid, sanitizeText } from "@/lib/security/sanitize";
 import type { CheckoutLineItemInput } from "@/types/commerce";
 
 interface CartSyncPayload {
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     });
 
     const supabase = getSupabaseAdminClient();
-    if (supabase && sessionToken) {
+    if (supabase && sessionToken.length >= 16) {
       const { data: cartRow } = await supabase
         .from("carts")
         .upsert(
@@ -69,15 +69,16 @@ export async function POST(request: Request) {
 
       if (cartRow?.id) {
         await supabase.from("cart_items").delete().eq("cart_id", cartRow.id);
-        if (items.length > 0) {
+        const dbItems = items.filter((item) => isValidUuid(item.variantId));
+        if (dbItems.length > 0) {
           await supabase.from("cart_items").insert(
-            items.map((item) => ({
+            dbItems.map((item) => ({
               cart_id: cartRow.id,
               variant_id: item.variantId,
               quantity: item.quantity,
               purchase_type: item.purchaseType,
               interval_weeks: item.purchaseType === "subscription" ? item.intervalWeeks || 8 : null,
-              bundle_group_id: item.bundleGroupId || null,
+              bundle_group_id: isValidUuid(item.bundleGroupId) ? item.bundleGroupId : null,
             }))
           );
         }

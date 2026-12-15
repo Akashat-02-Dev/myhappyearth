@@ -1,30 +1,31 @@
 // src/lib/supabase/client.ts
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { isSupabaseConfigured } from "@/lib/env";
+import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 let browserClient: SupabaseClient | null = null;
 
 /**
- * Returns a singleton public Supabase client for browser and read-only usage,
- * or null when Supabase environment variables have not been provisioned yet.
+ * Returns a singleton public Supabase browser client using @supabase/ssr,
+ * or null when public NEXT_PUBLIC_SUPABASE_* environment variables are absent.
  */
 export function getSupabaseBrowserClient(): SupabaseClient | null {
-  if (!isSupabaseConfigured()) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !publishableKey) {
     return null;
   }
 
   if (!browserClient) {
-    browserClient = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-        },
-      }
-    );
+    browserClient = createBrowserClient(url, publishableKey);
   }
 
   return browserClient;
+}
+
+/** Convenience alias matching Supabase SSR documentation. */
+export function createClient(): SupabaseClient | null {
+  return getSupabaseBrowserClient();
 }

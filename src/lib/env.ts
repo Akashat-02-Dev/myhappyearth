@@ -1,18 +1,43 @@
 // src/lib/env.ts
 
-/** Returns true when public Supabase credentials are configured. */
-export function isSupabaseConfigured(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+/** Returns the Supabase project URL when configured (supports public or server-only env). */
+export function getSupabaseUrl(): string | undefined {
+  return process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+}
+
+/** Returns the public Supabase publishable/anon key when configured. */
+export function getSupabasePublishableKey(): string | undefined {
+  return (
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
 }
 
-/** Returns true when server-side Supabase service role credentials are configured. */
-export function isSupabaseAdminConfigured(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
+/** Server-only secret/service-role key (never exposed to browser bundles). */
+export function getSupabaseSecretKey(): string | undefined {
+  return (
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
   );
+}
+
+/** Returns the Supabase JWKS URL for asymmetric JWT verification. */
+export function getSupabaseJwksUrl(): string | undefined {
+  if (process.env.SUPABASE_JWKS_URL) {
+    return process.env.SUPABASE_JWKS_URL;
+  }
+  const url = getSupabaseUrl();
+  return url ? `${url.replace(/\/+$/, "")}/auth/v1/.well-known/jwks.json` : undefined;
+}
+
+/** Returns true when public Supabase credentials are configured. */
+export function isSupabaseConfigured(): boolean {
+  return Boolean(getSupabaseUrl() && getSupabasePublishableKey());
+}
+
+/** Returns true when server-side Supabase secret/service-role credentials are configured. */
+export function isSupabaseAdminConfigured(): boolean {
+  return Boolean(getSupabaseUrl() && getSupabaseSecretKey());
 }
 
 /** Returns true when Stripe Australia secret key is configured. */

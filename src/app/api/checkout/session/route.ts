@@ -108,7 +108,7 @@ export async function POST(request: Request) {
         gst_cents: String(calculation.gstCents),
         abn_tax_invoice: String(calculation.abnTaxInvoiceRequired),
         items_json: JSON.stringify(
-          body.items.map((i) => ({
+          sanitizedItems.map((i) => ({
             v: i.variantId,
             q: i.quantity,
           }))
