@@ -52,6 +52,9 @@ const nextConfig = {
   turbopack: {
     root: __dirname,
   },
+  experimental: {
+    turbopackPluginRuntimeStrategy: 'workerThreads',
+  },
 
   typescript: {
     ignoreBuildErrors: true,
