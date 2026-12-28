@@ -76,7 +76,7 @@ export default function Navbar({
               width={96}
               height={96}
               quality={100}
-              priority
+              preload
               className="w-auto h-8 md:h-10 object-contain"
             />
           </Link>

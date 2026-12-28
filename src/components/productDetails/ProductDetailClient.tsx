@@ -182,7 +182,8 @@ export default function ProductDetailClient({
               src={activeImage}
               alt={product.name}
               fill
-              priority
+              preload
+              fetchPriority="high"
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
               onError={() => setActiveImage("/products/organic-living.jpg")}
@@ -212,6 +213,7 @@ export default function ProductDetailClient({
                     alt={`${product.name} view ${idx + 1}`}
                     fill
                     sizes="80px"
+                    loading="lazy"
                     className="object-cover"
                   />
                 </button>

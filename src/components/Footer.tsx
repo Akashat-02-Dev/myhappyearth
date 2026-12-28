@@ -84,6 +84,7 @@ export default function Footer() {
                   alt="My Happy Earth Logo"
                   width={160}
                   height={48}
+                  loading="lazy"
                   className="w-auto h-12 object-contain"
                 />
                 <span className="font-serif italic ml-3 text-2xl tracking-wide">

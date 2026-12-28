@@ -68,8 +68,13 @@ export default function PersonalShopPage() {
 
       <div className="flex-grow px-6 md:px-12 lg:px-24 pb-24">
         <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {personalCategories.map((cat) => (
-            <RichCategoryCard key={cat.id} category={cat} theme="light" />
+          {personalCategories.map((cat, idx) => (
+            <RichCategoryCard
+              key={cat.id}
+              category={cat}
+              theme="light"
+              priority={idx < 3}
+            />
           ))}
         </div>
       </div>

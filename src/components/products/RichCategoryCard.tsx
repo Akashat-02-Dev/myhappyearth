@@ -8,9 +8,14 @@ import { ProductCategory } from '@/data/productsCategoriesData';
 interface RichCategoryCardProps {
   category: ProductCategory;
   theme?: "light" | "dark";
+  priority?: boolean;
 }
 
-export default function RichCategoryCard({ category, theme = "light" }: RichCategoryCardProps) {
+export default function RichCategoryCard({
+  category,
+  theme = "light",
+  priority = false,
+}: RichCategoryCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const isDark = theme === "dark";
 
@@ -26,10 +31,13 @@ export default function RichCategoryCard({ category, theme = "light" }: RichCate
       {/* Top Image Section */}
       <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-200">
         {!imageFailed ? (
-          <Image 
+          <Image
             src={category.image}
             alt={category.title}
             fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             unoptimized
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             onError={() => setImageFailed(true)}

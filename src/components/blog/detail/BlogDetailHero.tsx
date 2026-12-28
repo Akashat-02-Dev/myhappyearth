@@ -25,7 +25,15 @@ export default function BlogDetailHero({ image, title }: { image: string, title:
 
   return (
     <div className="w-full relative aspect-[21/9] rounded-2xl overflow-hidden mb-16 shadow-lg bg-gray-200">
-      <Image src={safeImage} alt={title || "Blog Hero Image"} fill className="object-cover" priority />
+      <Image
+        src={safeImage}
+        alt={title || "Blog Hero Image"}
+        fill
+        sizes="(max-width: 1024px) 100vw, 1024px"
+        className="object-cover"
+        preload
+        fetchPriority="high"
+      />
     </div>
   );
 }

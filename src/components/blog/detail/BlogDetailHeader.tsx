@@ -50,7 +50,14 @@ export default function BlogDetailHeader({ category, title, authorName, authorIm
         {/* Left Side: Author Details */}
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-full border border-gray-100 overflow-hidden relative bg-gray-200 shrink-0">
-             <Image src={safeAuthorImage} alt={authorName || "Author"} fill className="object-cover" />
+            <Image
+              src={safeAuthorImage}
+              alt={authorName || "Author"}
+              fill
+              sizes="56px"
+              loading="lazy"
+              className="object-cover"
+            />
           </div>
           <div className="flex flex-col gap-1 font-sans">
             <p className="text-sm">

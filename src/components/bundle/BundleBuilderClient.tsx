@@ -182,7 +182,7 @@ export default function BundleBuilderClient({
       {/* Grid + Sticky Bundle Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {visibleProducts.map((product) => {
+          {visibleProducts.map((product, idx) => {
             const qty = selectedCounts[product.id] || 0;
             const defaultVar =
               product.variants.find((v) => v.isDefault) || product.variants[0];
@@ -207,7 +207,9 @@ export default function BundleBuilderClient({
                     }
                     alt={product.name}
                     fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    loading={idx < 4 ? "eager" : "lazy"}
+                    fetchPriority={idx < 4 ? "high" : "auto"}
                     className="object-cover"
                     onError={() =>
                       setBrokenImages((prev) => ({ ...prev, [product.id]: true }))

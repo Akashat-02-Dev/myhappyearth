@@ -336,6 +336,7 @@ export default function SwapQuizModal() {
                             alt={item.name}
                             fill
                             sizes="56px"
+                            loading="lazy"
                             className="object-cover"
                           />
                         </div>

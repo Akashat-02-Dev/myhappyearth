@@ -11,11 +11,13 @@ export default function HeroSection({ onOpenStory }: HeroSectionProps) {
     <section className="w-full min-h-screen flex flex-col md:flex-row bg-earth-light z-10">
       <div className="relative w-full h-[50vh] md:h-screen md:w-1/2">
         <Image
-          src="/images/hero-woman.jpeg" 
+          src="/images/hero-woman.jpeg"
           alt="My Happy Earth founder"
           fill
+          sizes="(max-width: 768px) 100vw, 50vw"
           className="object-cover object-center"
-          priority
+          preload
+          fetchPriority="high"
         />
       </div>
       <div className="w-full md:w-1/2 min-h-[50vh] md:h-screen px-8 pt-28 pb-16 md:py-16 md:px-12 lg:px-24 flex flex-col items-start justify-center text-left bg-[#F9F8F4]">

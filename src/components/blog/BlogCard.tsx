@@ -13,6 +13,7 @@ interface BlogCardProps {
   authorImage: string;
   date: string;
   readTime: string;
+  priority?: boolean;
 }
 
 const getBadgeColor = (category: string) => {
@@ -56,6 +57,7 @@ export default function BlogCard({
   authorImage,
   date,
   readTime,
+  priority = false,
 }: BlogCardProps) {
   const badgeColor = getBadgeColor(category);
 
@@ -69,11 +71,14 @@ export default function BlogCard({
       className="bg-white rounded-3xl overflow-hidden shadow-lg border border-[#F3F4F1] flex flex-col transform hover:scale-[1.02] transition-transform duration-300 block"
     >
       <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100">
-        <Image 
-          src={safeHeroImage} 
-          alt={title || "Blog post"} 
-          fill 
-          className="w-full h-full object-cover" 
+        <Image
+          src={safeHeroImage}
+          alt={title || "Blog post"}
+          fill
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          className="w-full h-full object-cover"
         />
         <div className={`absolute top-6 left-6 px-4 py-1.5 ${badgeColor} rounded-full text-white text-xs font-semibold font-sans tracking-wide z-10`}>
           {category}
@@ -91,11 +96,13 @@ export default function BlogCard({
 
       <div className="px-8 pb-8 flex items-center gap-4">
         <div className="w-12 h-12 rounded-full border border-gray-100 overflow-hidden relative bg-gray-200">
-          <Image 
-            src={safeAuthorImage} 
-            alt={authorName || "Author"} 
-            fill 
-            className="object-cover" 
+          <Image
+            src={safeAuthorImage}
+            alt={authorName || "Author"}
+            fill
+            sizes="48px"
+            loading="lazy"
+            className="object-cover"
           />
         </div>
         <div className="flex flex-col gap-1">

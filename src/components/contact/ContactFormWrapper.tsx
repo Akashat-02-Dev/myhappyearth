@@ -7,12 +7,13 @@ export default function ContactFormWrapper() {
       
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
-        <Image 
-          src="/images/contact-form-bg.jpeg" 
+        <Image
+          src="/images/contact-form-bg.jpeg"
           alt="Contact form background"
           fill
+          sizes="100vw"
+          loading="lazy"
           className="object-cover object-center"
-          priority
         />
         {/* Subtle dark overlay to ensure the white card pops */}
         <div className="absolute inset-0 bg-earth-deep/10 backdrop-brightness-[.85]"></div>

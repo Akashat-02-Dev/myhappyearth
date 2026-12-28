@@ -66,11 +66,13 @@ const ContactContent = () => {
           <section className="relative w-full h-screen flex flex-col bg-earth-deep z-10">
             <div className="absolute inset-0 w-full h-full">
               <Image
-                src="/images/hero-outdoor-sunlit.jpeg" 
+                src="/images/hero-outdoor-sunlit.jpeg"
                 alt="My Happy Earth outdoor patio"
                 fill
+                sizes="100vw"
                 className="object-cover object-center"
-                priority
+                preload
+                fetchPriority="high"
               />
               <div className="absolute inset-0 bg-earth-forest/20 backdrop-brightness-[.80]"></div>
             </div>

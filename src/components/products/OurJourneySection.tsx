@@ -50,6 +50,7 @@ export default function OurJourneySection() {
               width={400}
               height={100}
               quality={100}
+              loading="lazy"
               className="w-auto h-14 md:h-16 object-contain"
             />
             <span>My Happy Earth</span>

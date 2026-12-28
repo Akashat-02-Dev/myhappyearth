@@ -63,7 +63,7 @@ export default function BlogPageClient({ posts }: { posts: BlogPostRecord[] }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredPosts.map((post) => (
+            {filteredPosts.map((post, idx) => (
               <BlogCard
                 key={post.slug}
                 slug={post.slug}
@@ -78,6 +78,7 @@ export default function BlogPageClient({ posts }: { posts: BlogPostRecord[] }) {
                 authorImage={post.authorImage}
                 date={post.date}
                 readTime={post.readTime}
+                priority={idx < 3}
               />
             ))}
           </div>

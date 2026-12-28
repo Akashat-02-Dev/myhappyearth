@@ -176,6 +176,7 @@ export default function OrderThankYouPage() {
                 alt="Loofah Sponge 3-Pack"
                 fill
                 sizes="80px"
+                loading="lazy"
                 className="object-cover"
               />
             </div>

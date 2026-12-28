@@ -20,7 +20,14 @@ export default function BlogDetailBody({ sections }: { sections: BlogSection[] }
             {/* Optional Image for this section */}
             {section.image && (
               <div className="w-full md:w-1/2 relative aspect-[4/3] rounded-2xl overflow-hidden shadow-md mt-4 md:mt-0 flex-shrink-0 bg-gray-200">
-                <Image src={section.image} alt={section.heading} fill className="object-cover" />
+                <Image
+                  src={section.image}
+                  alt={section.heading}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  loading="lazy"
+                  className="object-cover"
+                />
               </div>
             )}
           </div>

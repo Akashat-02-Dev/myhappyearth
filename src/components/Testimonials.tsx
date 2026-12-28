@@ -51,7 +51,8 @@ function ReviewCard({ review }: { review: (typeof AUSSIE_REVIEWS)[0] }) {
           src={review.photo}
           alt={`${review.product} in ${review.suburb}`}
           fill
-          sizes="400px"
+          sizes="(max-width: 768px) 100vw, 400px"
+          loading="lazy"
           className="object-cover"
         />
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F9F8F4]/90 backdrop-blur-md text-[#1C3A2F] text-[11px] font-semibold">

@@ -9,8 +9,10 @@ export default function BlogHero() {
         src="/images/blog/blog-hero.jpeg"
         alt="Sustainable Australian home and living guides"
         fill
+        sizes="100vw"
         className="object-cover object-center"
-        priority
+        preload
+        fetchPriority="high"
       />
 
       <div className="absolute inset-0 bg-gradient-to-b from-[#1C3A2F]/70 via-[#1C3A2F]/45 to-[#1C3A2F]/75" />

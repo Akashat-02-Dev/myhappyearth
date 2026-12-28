@@ -13,9 +13,14 @@ import { formatAudCents } from "@/lib/stripe";
 interface ProductCardProps {
   product: ProductRecord;
   currentPath?: string;
+  priority?: boolean;
 }
 
-export default function ProductCard({ product, currentPath }: ProductCardProps) {
+export default function ProductCard({
+  product,
+  currentPath,
+  priority = false,
+}: ProductCardProps) {
   const addItem = useCartStore((s) => s.addItem);
   const defaultVariant =
     product.variants.find((v) => v.isDefault) || product.variants[0];
@@ -26,6 +31,7 @@ export default function ProductCard({ product, currentPath }: ProductCardProps) 
   const [added, setAdded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [hoverImgError, setHoverImgError] = useState(false);
+  const [hoverActivated, setHoverActivated] = useState(false);
 
   const activeVariant =
     product.variants.find((v) => v.id === selectedVariantId) || defaultVariant;
@@ -83,24 +89,33 @@ export default function ProductCard({ product, currentPath }: ProductCardProps) 
       {/* Dual-image hover swap */}
       <Link
         href={`/productDetails/${product.slug}`}
+        onMouseEnter={() => setHoverActivated(true)}
+        onFocus={() => setHoverActivated(true)}
         className="relative w-full aspect-square bg-[#F9F8F4] overflow-hidden block"
       >
         <Image
           src={primaryImg}
           alt={product.name}
           fill
-          sizes="(max-width: 768px) 100vw, 33vw"
-          className="object-cover transition-opacity duration-500 group-hover:opacity-0"
+          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          className={`object-cover transition-opacity duration-500 ${
+            lifestyleImg !== primaryImg ? "group-hover:opacity-0" : ""
+          }`}
           onError={() => setImgError(true)}
         />
-        <Image
-          src={lifestyleImg}
-          alt={`${product.name} lifestyle`}
-          fill
-          sizes="(max-width: 768px) 100vw, 33vw"
-          className="object-cover opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105"
-          onError={() => setHoverImgError(true)}
-        />
+        {hoverActivated && lifestyleImg !== primaryImg && !hoverImgError && (
+          <Image
+            src={lifestyleImg}
+            alt={`${product.name} lifestyle`}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            loading="eager"
+            className="object-cover opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105"
+            onError={() => setHoverImgError(true)}
+          />
+        )}
 
         {/* Badges */}
         <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">

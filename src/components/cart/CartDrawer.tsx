@@ -312,6 +312,7 @@ export default function CartDrawer() {
                               alt={item.name}
                               fill
                               sizes="80px"
+                              loading="lazy"
                               className="object-cover"
                             />
                           </div>
@@ -445,6 +446,7 @@ export default function CartDrawer() {
                             alt={upsell.name}
                             fill
                             sizes="48px"
+                            loading="lazy"
                             className="object-cover"
                           />
                         </div>

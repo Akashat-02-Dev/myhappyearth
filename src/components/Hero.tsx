@@ -2,19 +2,26 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Sparkles, Star, Truck, ShieldCheck, ArrowRight } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 
 const heroSlides = [
-  { image: "/hero-bg.png" },
-  { image: "/hero-bg-2.jpg" },
-  { image: "/hero-bg-3.png" },
-  { image: "/hero-bg-4.png" },
+  { image: "/hero-bg.png", alt: "Australian eco-friendly home living" },
+  { image: "/hero-bg-2.jpg", alt: "Natural sustainable kitchen essentials" },
+  { image: "/hero-bg-3.png", alt: "Zero-waste household refill station" },
+  { image: "/hero-bg-4.png", alt: "Plastic-free Australian family home" },
 ];
 
 export default function Hero() {
   const [currentBgIndex, setCurrentBgIndex] = useState(0);
+  const [mountedSlides, setMountedSlides] = useState<boolean[]>([
+    true,
+    false,
+    false,
+    false,
+  ]);
   const openQuiz = useCartStore((s) => s.openQuiz);
 
   useEffect(() => {
@@ -27,23 +34,64 @@ export default function Hero() {
     return () => clearInterval(slideInterval);
   }, []);
 
+  // Pre-mount only the upcoming slide off the critical LCP path
+  useEffect(() => {
+    const nextIndex = (currentBgIndex + 1) % heroSlides.length;
+    const timer = setTimeout(() => {
+      setMountedSlides((prev) => {
+        if (prev[nextIndex]) return prev;
+        const next = [...prev];
+        next[nextIndex] = true;
+        return next;
+      });
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [currentBgIndex]);
+
   return (
     <section className="relative w-full min-h-[92vh] flex flex-col justify-center pt-36 pb-16 overflow-hidden bg-[#1C3A2F]">
-      {heroSlides.map((slide, index) => (
-        <div
-          key={index}
-          className={`absolute inset-0 bg-cover bg-center brightness-[0.52] transition-opacity duration-1000 ease-in-out ${
-            index === currentBgIndex
-              ? "opacity-100"
-              : "opacity-0 pointer-events-none"
-          }`}
-          style={{ backgroundImage: `url(${slide.image})` }}
-        >
-          {index === currentBgIndex && (
-            <div className="absolute inset-0 bg-gradient-to-r from-[#1C3A2F]/80 via-[#1C3A2F]/55 to-transparent" />
-          )}
-        </div>
-      ))}
+      {heroSlides.map((slide, index) => {
+        const shouldMount = index === 0 || mountedSlides[index];
+        return (
+          <div
+            key={slide.image}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              index === currentBgIndex
+                ? "opacity-100"
+                : "opacity-0 pointer-events-none"
+            }`}
+          >
+            {shouldMount &&
+              (index === 0 ? (
+                <Image
+                  src={slide.image}
+                  alt={slide.alt}
+                  fill
+                  sizes="100vw"
+                  quality={85}
+                  preload
+                  fetchPriority="high"
+                  className="object-cover object-center brightness-[0.52]"
+                />
+              ) : (
+                <Image
+                  src={slide.image}
+                  alt={slide.alt}
+                  fill
+                  sizes="100vw"
+                  quality={85}
+                  loading="eager"
+                  fetchPriority="low"
+                  className="object-cover object-center brightness-[0.52]"
+                />
+              ))}
+            {index === currentBgIndex && (
+              <div className="absolute inset-0 bg-gradient-to-r from-[#1C3A2F]/80 via-[#1C3A2F]/55 to-transparent" />
+            )}
+          </div>
+        );
+      })}
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col items-start text-left text-[#F9F8F4] gap-7">
         {/* Social Proof Pill */}

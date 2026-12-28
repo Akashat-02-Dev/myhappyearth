@@ -18,6 +18,7 @@ export default function BestSellersCarousel({
   const addItem = useCartStore((s) => s.addItem);
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [hoveredCards, setHoveredCards] = useState<Record<string, boolean>>({});
 
   const bestsellers = products.filter((p) => p.isBestseller).slice(0, 6);
   const itemsToRender = bestsellers.length > 0 ? bestsellers : products.slice(0, 6);
@@ -100,28 +101,46 @@ export default function BestSellersCarousel({
             >
               <Link
                 href={`/productDetails/${product.slug}`}
+                onMouseEnter={() =>
+                  setHoveredCards((prev) =>
+                    prev[product.id] ? prev : { ...prev, [product.id]: true }
+                  )
+                }
+                onFocus={() =>
+                  setHoveredCards((prev) =>
+                    prev[product.id] ? prev : { ...prev, [product.id]: true }
+                  )
+                }
                 className="relative h-64 w-full bg-[#F9F8F4] overflow-hidden block"
               >
                 <Image
                   src={primaryImg}
                   alt={product.name}
                   fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover transition-opacity duration-500 group-hover:opacity-0"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  loading="lazy"
+                  className={`object-cover transition-opacity duration-500 ${
+                    hoverImg !== primaryImg ? "group-hover:opacity-0" : ""
+                  }`}
                   onError={() =>
                     setBrokenImages((prev) => ({ ...prev, [product.id]: true }))
                   }
                 />
-                <Image
-                  src={hoverImg}
-                  alt={`${product.name} in home context`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 scale-105"
-                  onError={() =>
-                    setBrokenImages((prev) => ({ ...prev, [product.id]: true }))
-                  }
-                />
+                {hoveredCards[product.id] &&
+                  hoverImg !== primaryImg &&
+                  !brokenImages[product.id] && (
+                    <Image
+                      src={hoverImg}
+                      alt={`${product.name} in home context`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      loading="eager"
+                      className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 scale-105"
+                      onError={() =>
+                        setBrokenImages((prev) => ({ ...prev, [product.id]: true }))
+                      }
+                    />
+                  )}
 
                 <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                   {product.badge && (

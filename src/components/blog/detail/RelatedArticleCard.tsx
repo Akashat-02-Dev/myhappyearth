@@ -44,6 +44,8 @@ export default function RelatedArticleCard({
           src={safeImage}
           alt={title || "Related article"}
           fill
+          sizes="(max-width: 768px) 100vw, 33vw"
+          loading="lazy"
           className="w-full h-full object-cover"
         />
         <div className="absolute top-4 left-4 px-3 py-1 bg-[#9CA988] rounded-full text-white text-[10px] font-semibold font-sans z-10">
