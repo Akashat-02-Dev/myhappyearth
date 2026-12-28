@@ -24,7 +24,7 @@
     "firebase": "^12.19.0",
     "framer-motion": "^15.0.2",
     "lucide-react": "^1.92.0",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-scroll": "^1.9.3",
@@ -40,12 +40,15 @@
     "@types/react-scroll": "^1.8.10",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "@grpc/grpc-js": "^1.14.7"
+    "@grpc/grpc-js": "^1.14.7",
+    "re2js": "^2.13.1",
+    "domutils": "^4.1.2",
+    "css-what": "^8.1.0"
   }
 }
